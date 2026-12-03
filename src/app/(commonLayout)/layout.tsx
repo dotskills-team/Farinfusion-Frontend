@@ -7,6 +7,7 @@ import React from "react";
 import NavbarMenu from "@/components/modules/NavbarMenu";
 import FarinFusionFooter from "@/components/public-view/common/FarinFusionFooter";
 import {TooltipProvider} from "@/components/ui/tooltip";
+import ShopAssistantWidget from "@/components/shop-assistant/ShopAssistantWidget";
 
 
 export default async function CommonLayout({
@@ -22,6 +23,7 @@ export default async function CommonLayout({
             <NavbarMenu />
             <main>{children}</main>
             <FarinFusionFooter />
+            <ShopAssistantWidget />
             {/* </UserProvider> */}
         </TooltipProvider>
     // </ReduxProvider>

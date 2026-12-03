@@ -1,0 +1,432 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useDispatch } from "react-redux";
+import { toast } from "sonner";
+import { Minus, Send, ShoppingCart, X } from "lucide-react";
+import { addToCart } from "@/redux/slices/CartSlice";
+import {
+  IShopAssistantProduct,
+  IShopAssistantTurn,
+  useSendShopAssistantMessageMutation,
+} from "@/redux/features/shopAssistant/shopAssistant.api";
+
+interface IChatMessage {
+  id: string;
+  role: "user" | "model";
+  text: string;
+  products?: IShopAssistantProduct[];
+  isError?: boolean;
+}
+
+/** The server accepts at most 16 earlier turns. */
+const MAX_HISTORY_TURNS = 16;
+
+const GREETING =
+  "আসসালামু আলাইকুম! আপনার ত্বক, চুল বা স্বাস্থ্যের কোন সমস্যার জন্য পণ্য খুঁজছেন? সমস্যাটা লিখুন, আমি আমাদের পণ্য থেকে সাজেস্ট করব।\n\nHi! Tell me what you need help with and I'll suggest products from our shop.";
+
+const hasOffer = (p: IShopAssistantProduct) =>
+  typeof p.discountPrice === "number" &&
+  p.discountPrice > 0 &&
+  p.discountPrice < p.price;
+
+const errorText = (err: unknown) => {
+  const data = (err as { data?: { message?: unknown } })?.data;
+  if (data && typeof data.message === "string") return data.message;
+  return "Something went wrong. Please try again.";
+};
+
+/**
+ * What the model said earlier, as text the server can send back to it.
+ * The suggested slugs are included so follow-up questions ("is the first
+ * one good for oily skin?") still know which products were meant.
+ */
+const toTurnText = (m: IChatMessage) =>
+  m.products && m.products.length > 0
+    ? `${m.text}\n(Suggested products: ${m.products.map((p) => p.slug).join(", ")})`
+    : m.text;
+
+/**
+ * The butterfly "F" from the Farin Fusion logo, gold on the site's navy.
+ * The source PNG has a lot of empty space around the mark, so it is zoomed in.
+ */
+function LogoMark({ size }: { size: number }) {
+  return (
+    <span
+      className="relative block shrink-0 overflow-hidden rounded-full bg-[#1e2a38] ring-1 ring-amber-400/70"
+      style={{ width: size, height: size }}
+    >
+      <Image
+        src="/assets/Farin-Fusion-01.png"
+        alt="Farin Fusion"
+        fill
+        sizes={`${size * 2}px`}
+        className="scale-[1.6] object-cover"
+      />
+    </span>
+  );
+}
+
+/** Common Banglish words, to show the thinking steps in Bangla for Banglish writers too. */
+const BANGLISH_WORDS = new Set([
+  "ami", "amar", "apni", "apnar", "ki", "kivabe", "kemon", "korbo", "kori",
+  "kore", "korte", "ache", "achhe", "nai", "onek", "valo", "bhalo", "jonno",
+  "chai", "lagbe", "koto", "dam", "hoy", "hobe", "theke", "kono", "eta", "ota",
+  "keno", "amake", "dite", "parbo", "pari", "khub", "shudhu", "kichu",
+]);
+
+const isBanglaMessage = (text: string) => {
+  if (/[ঀ-৿]/.test(text)) return true;
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
+  return words.filter((w) => BANGLISH_WORDS.has(w)).length >= 2;
+};
+
+type MessageKind = "product" | "problem" | "shop" | "general";
+
+/**
+ * Keyword hints for what the customer's message is about, in English,
+ * Banglish and Bangla. Only used to pick the loading text, so a wrong guess
+ * just shows slightly less fitting text; the answer itself is unaffected.
+ */
+const KIND_HINTS: { kind: MessageKind; latin: RegExp; bangla: string[] }[] = [
+  {
+    // A question about a specific product: price, usage, ingredients...
+    kind: "product",
+    latin:
+      /\b(price|dam|daam|cost|how to use|use korbo|use kor\w*|kivabe|kibhabe|kibabe|ingredients?|upadan|size|ml|stock|available|reviews?|rating|original|asol|compare|difference|parthokko|this one|first one|second one|eta|ota|eita|oita|ei product|prothom ta)\b/i,
+    bangla: ["দাম", "কিভাবে", "কীভাবে", "ব্যবহার", "উপাদান", "সাইজ", "রিভিউ", "আসল", "পার্থক্য", "স্টক", "এটা", "ওটা", "প্রথমটা"],
+  },
+  {
+    // A skin, hair or health problem.
+    kind: "problem",
+    latin:
+      /\b(acne|pimples?|bron|brone|dry|oily|dark ?spots?|spots?|daag|dag|wrinkles?|hair ?fall|chul ?pora|chul ?pore|dandruff|khuski|khushki|itch\w*|chulkani|allerg\w*|rash\w*|sun ?burn|tan|tanning|pigment\w*|melasma|mesta|blackheads?|whiteheads?|pores?|dull|sensitive|problem|somossa|shomossa|issue|weight|ojon|gas|acidity|pain|betha|batha|fata|cracked)\b/i,
+    bangla: ["সমস্যা", "ব্রণ", "দাগ", "শুষ্ক", "তৈলাক্ত", "চুল পড়", "খুশকি", "চুলকানি", "অ্যালার্জি", "এলার্জি", "ব্যথা", "ওজন", "গ্যাস", "মেছতা", "ফাটা"],
+  },
+  {
+    // A general question about the shop's range.
+    kind: "shop",
+    latin:
+      /\b(sell|selling|products|brands?|categor\w*|offers?|discount\w*|sale|collection|new arrivals?|best ?sell\w*|ki ki|kon kon|all products?|sob product\w*)\b/i,
+    bangla: ["কি কি", "কী কী", "কোন কোন", "ব্র্যান্ড", "অফার", "ছাড়", "ডিসকাউন্ট", "ক্যাটাগরি", "সব পণ্য", "কালেকশন"],
+  },
+];
+
+const detectMessageKind = (text: string): MessageKind =>
+  KIND_HINTS.find(
+    (h) => h.latin.test(text) || h.bangla.some((w) => text.includes(w)),
+  )?.kind ?? "general";
+
+const THINKING_STEPS: Record<MessageKind, { en: string[]; bn: string[] }> = {
+  problem: {
+    en: ["Understanding your concern", "Looking through our products", "Picking the best match for you"],
+    bn: ["আপনার সমস্যাটা বুঝছি", "আমাদের পণ্যগুলো দেখছি", "আপনার জন্য সেরা পণ্য বাছাই করছি"],
+  },
+  product: {
+    en: ["Reading your question", "Checking the product details", "Preparing your answer"],
+    bn: ["আপনার প্রশ্নটা পড়ছি", "পণ্যের তথ্য দেখে নিচ্ছি", "উত্তর তৈরি করছি"],
+  },
+  shop: {
+    en: ["Reading your question", "Going through our collection", "Preparing your answer"],
+    bn: ["আপনার প্রশ্নটা পড়ছি", "আমাদের কালেকশন দেখছি", "উত্তর তৈরি করছি"],
+  },
+  general: {
+    en: ["Reading your message", "Looking up the information", "Preparing your answer"],
+    bn: ["আপনার মেসেজটা পড়ছি", "তথ্য খুঁজে দেখছি", "উত্তর তৈরি করছি"],
+  },
+};
+const STEP_INTERVAL_MS = 2200;
+
+/** Shown while the assistant works: what it is doing, step by step. */
+function ThinkingIndicator({ message }: { message: string }) {
+  const texts = THINKING_STEPS[detectMessageKind(message)];
+  const steps = isBanglaMessage(message) ? texts.bn : texts.en;
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(
+      () => setStep((s) => Math.min(s + 1, steps.length - 1)),
+      STEP_INTERVAL_MS,
+    );
+    return () => clearInterval(timer);
+  }, [steps.length]);
+
+  return (
+    <div className="flex items-center gap-2.5" role="status" aria-live="polite">
+      <span className="animate-pulse">
+        <LogoMark size={28} />
+      </span>
+      <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm text-gray-600 shadow-sm">
+        <span key={step} className="animate-in fade-in duration-500">
+          {steps[step]}
+        </span>
+        <span className="flex items-center gap-1" aria-hidden="true">
+          {[0, 150, 300].map((delay) => (
+            <span
+              key={delay}
+              className="h-1.5 w-1.5 animate-bounce rounded-full bg-amber-400"
+              style={{ animationDelay: `${delay}ms` }}
+            />
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ProductSuggestion({ product }: { product: IShopAssistantProduct }) {
+  const dispatch = useDispatch();
+  const offer = hasOffer(product);
+  const image = product.images[0];
+
+  const handleAdd = () => {
+    dispatch(
+      addToCart({
+        _id: product._id,
+        slug: product.slug,
+        title: product.title,
+        price: product.price,
+        discountPrice: product.discountPrice ?? 0,
+        images: product.images,
+        availableStock: product.availableStock,
+        quantity: 1,
+      }),
+    );
+    toast.success(`${product.title} added to cart!`);
+  };
+
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-2 shadow-sm">
+      <Link
+        href={`/product/${product.slug}`}
+        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-gray-50"
+      >
+        {image && (
+          <Image
+            src={image}
+            alt={product.title}
+            fill
+            sizes="56px"
+            className="object-cover"
+          />
+        )}
+      </Link>
+      <div className="min-w-0 flex-1">
+        <Link
+          href={`/product/${product.slug}`}
+          className="line-clamp-2 text-[13px] font-semibold leading-snug text-gray-900 hover:text-amber-500"
+        >
+          {product.title}
+        </Link>
+        <p className="mt-0.5 text-[13px] font-bold text-gray-900">
+          ৳ {(offer ? product.discountPrice! : product.price).toLocaleString()}
+          {offer && (
+            <span className="ml-1.5 text-[11px] font-normal text-gray-400 line-through">
+              ৳ {product.price.toLocaleString()}
+            </span>
+          )}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={handleAdd}
+        aria-label={`Add ${product.title} to cart`}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1e2a38] text-white transition-colors hover:bg-amber-400 hover:text-[#1e2a38]"
+      >
+        <ShoppingCart size={15} />
+      </button>
+    </div>
+  );
+}
+
+export default function ShopAssistantWidget() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  // Kept only in memory: closing the tab ends the conversation.
+  const [messages, setMessages] = useState<IChatMessage[]>([]);
+  const [sendMessage, { isLoading }] = useSendShopAssistantMessageMutation();
+
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isOpen, isLoading]);
+
+  useEffect(() => {
+    if (isOpen) textareaRef.current?.focus();
+  }, [isOpen]);
+
+  const handleSend = async () => {
+    const text = input.trim();
+    if (!text || isLoading) return;
+
+    const history: IShopAssistantTurn[] = messages
+      .filter((m) => !m.isError)
+      .map((m) => ({ role: m.role, text: toTurnText(m).slice(0, 3000) }))
+      .slice(-MAX_HISTORY_TURNS);
+
+    setMessages((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), role: "user", text },
+    ]);
+    setInput("");
+
+    try {
+      const res = await sendMessage({ message: text.slice(0, 1000), history }).unwrap();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: "model",
+          text: res.data.reply,
+          products: res.data.products,
+        },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: "model",
+          text: errorText(err),
+          isError: true,
+        },
+      ]);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  return (
+    <>
+      {isOpen ? (
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-label="Close Shop with AI"
+          className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#1e2a38] text-amber-400 shadow-lg ring-2 ring-amber-400/60 transition-[box-shadow,background-color] duration-300 ease-out hover:bg-[#263548] hover:shadow-xl hover:shadow-amber-400/25 hover:ring-amber-400 active:bg-[#1e2a38]"
+        >
+          <X size={24} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-label="Open Shop with AI"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#1e2a38] py-1.5 pl-1.5 pr-4 shadow-lg ring-2 ring-amber-400/60 transition-[box-shadow,background-color] duration-300 ease-out hover:bg-[#263548] hover:shadow-xl hover:shadow-amber-400/25 hover:ring-amber-400 active:bg-[#1e2a38]"
+        >
+          <LogoMark size={44} />
+          <span className="flex flex-col items-start leading-tight">
+            <span className="text-sm font-bold text-amber-400">
+              Shop with AI
+            </span>
+            <span className="text-[11px] text-gray-300">
+              Find the right product
+            </span>
+          </span>
+        </button>
+      )}
+
+      {isOpen && (
+        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[440px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+          <div className="flex items-center gap-3 bg-[#1e2a38] px-4 py-3 text-white">
+            <LogoMark size={40} />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold leading-tight text-amber-400">
+                Shop with AI
+              </p>
+              <p className="text-xs text-gray-300">
+                Farin Fusion · Tell us your problem, get product suggestions
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Minimize chat"
+              title="Minimize"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-amber-400"
+            >
+              <Minus size={20} />
+            </button>
+          </div>
+
+          <div className="flex-1 space-y-3 overflow-y-auto bg-gray-50 px-3 py-4 [scrollbar-color:#d1d5db_transparent] [scrollbar-width:thin]">
+            <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm leading-relaxed text-gray-800 shadow-sm">
+              {GREETING}
+            </div>
+
+            {messages.map((msg) =>
+              msg.role === "user" ? (
+                <div key={msg.id} className="flex justify-end">
+                  <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#1e2a38] px-3 py-2 text-sm leading-relaxed text-white">
+                    {msg.text}
+                  </p>
+                </div>
+              ) : (
+                <div key={msg.id} className="space-y-2">
+                  <p
+                    className={`max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-sm px-3 py-2 text-sm leading-relaxed shadow-sm ${
+                      msg.isError
+                        ? "bg-red-50 text-red-700"
+                        : "bg-white text-gray-800"
+                    }`}
+                  >
+                    {msg.text}
+                  </p>
+                  {msg.products && msg.products.length > 0 && (
+                    <div className="space-y-2">
+                      {msg.products.map((p) => (
+                        <ProductSuggestion key={p._id} product={p} />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ),
+            )}
+
+            {isLoading && (
+              <ThinkingIndicator
+                message={
+                  [...messages].reverse().find((m) => m.role === "user")
+                    ?.text ?? ""
+                }
+              />
+            )}
+
+            <div ref={bottomRef} />
+          </div>
+
+          <div className="flex items-center gap-2.5 border-t border-gray-100 bg-white p-3">
+            <textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              rows={3}
+              maxLength={1000}
+              placeholder="আপনার সমস্যা লিখুন... / Describe your problem..."
+              className="max-h-36 min-h-[76px] flex-1 resize-none overflow-y-auto rounded-xl border border-gray-200 px-3 py-2 text-sm leading-relaxed outline-none [scrollbar-width:none] focus:border-amber-400 [&::-webkit-scrollbar]:hidden"
+            />
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={!input.trim() || isLoading}
+              aria-label="Send message"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1e2a38] text-amber-400 shadow-sm transition-colors hover:bg-[#263548] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            >
+              <Send size={18} className="-ml-0.5 mt-0.5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

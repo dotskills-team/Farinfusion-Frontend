@@ -1,6 +1,5 @@
 "use client";
 
-import AiChatWidget from "@/components/ai-chat/AiChatWidget";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { useGlobalBarcodeScanner } from "@/hooks/useGlobalBarcodeScanner";
@@ -20,7 +19,6 @@ export default function DashboardLayout({
       <GlobalScanner />
       <DashboardContent>
         {children}
-        {/* <AiChatWidget /> */}
       </DashboardContent>
     </SidebarProvider>
   );
