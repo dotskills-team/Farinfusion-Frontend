@@ -18,6 +18,8 @@ interface IChatMessage {
   role: "user" | "model";
   text: string;
   products?: IShopAssistantProduct[];
+  /** Tappable answers/follow-ups the assistant offered with this reply. */
+  quickReplies?: string[];
   isError?: boolean;
 }
 
@@ -26,6 +28,42 @@ const MAX_HISTORY_TURNS = 16;
 
 const GREETING =
   "আসসালামু আলাইকুম! আপনার ত্বক, চুল বা স্বাস্থ্যের কোন সমস্যার জন্য পণ্য খুঁজছেন? সমস্যাটা লিখুন, আমি আমাদের পণ্য থেকে সাজেস্ট করব।\n\nHi! Tell me what you need help with and I'll suggest products from our shop.";
+
+/** Common questions shown under the greeting; tapping one sends it. */
+const STARTER_QUESTIONS = [
+  "ব্রণ আর দাগের জন্য কী ভালো?",
+  "আমার ত্বক খুব শুষ্ক",
+  "চুল পড়া কমাতে চাই",
+  "মুখের কালো দাগ দূর করতে চাই",
+  "What products do you sell?",
+];
+
+/** A row of tappable chips; each one sends its text as the customer's message. */
+function QuickReplies({
+  options,
+  onPick,
+  disabled,
+}: {
+  options: string[];
+  onPick: (text: string) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {options.map((text) => (
+        <button
+          key={text}
+          type="button"
+          onClick={() => onPick(text)}
+          disabled={disabled}
+          className="rounded-full border border-amber-300 bg-white px-3 py-1.5 text-left text-xs font-medium text-[#1e2a38] shadow-sm transition-colors hover:border-amber-400 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const hasOffer = (p: IShopAssistantProduct) =>
   typeof p.discountPrice === "number" &&
@@ -259,8 +297,9 @@ export default function ShopAssistantWidget() {
     if (isOpen) textareaRef.current?.focus();
   }, [isOpen]);
 
-  const handleSend = async () => {
-    const text = input.trim();
+  /** Sends the typed text, or a tapped suggestion when one is given. */
+  const handleSend = async (picked?: string) => {
+    const text = (picked ?? input).trim();
     if (!text || isLoading) return;
 
     const history: IShopAssistantTurn[] = messages
@@ -272,7 +311,7 @@ export default function ShopAssistantWidget() {
       ...prev,
       { id: crypto.randomUUID(), role: "user", text },
     ]);
-    setInput("");
+    if (picked === undefined) setInput("");
 
     try {
       const res = await sendMessage({ message: text.slice(0, 1000), history }).unwrap();
@@ -283,6 +322,7 @@ export default function ShopAssistantWidget() {
           role: "model",
           text: res.data.reply,
           products: res.data.products,
+          quickReplies: res.data.quickReplies ?? [],
         },
       ]);
     } catch (err) {
@@ -363,7 +403,15 @@ export default function ShopAssistantWidget() {
               {GREETING}
             </div>
 
-            {messages.map((msg) =>
+            {messages.length === 0 && (
+              <QuickReplies
+                options={STARTER_QUESTIONS}
+                onPick={handleSend}
+                disabled={isLoading}
+              />
+            )}
+
+            {messages.map((msg, index) =>
               msg.role === "user" ? (
                 <div key={msg.id} className="flex justify-end">
                   <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-[#1e2a38] px-3 py-2 text-sm leading-relaxed text-white">
@@ -388,6 +436,16 @@ export default function ShopAssistantWidget() {
                       ))}
                     </div>
                   )}
+                  {/* Only the latest reply's options; older ones are out of date. */}
+                  {index === messages.length - 1 &&
+                    !isLoading &&
+                    msg.quickReplies &&
+                    msg.quickReplies.length > 0 && (
+                      <QuickReplies
+                        options={msg.quickReplies}
+                        onPick={handleSend}
+                      />
+                    )}
                 </div>
               ),
             )}
@@ -417,7 +475,7 @@ export default function ShopAssistantWidget() {
             />
             <button
               type="button"
-              onClick={handleSend}
+              onClick={() => handleSend()}
               disabled={!input.trim() || isLoading}
               aria-label="Send message"
               className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1e2a38] text-amber-400 shadow-sm transition-colors hover:bg-[#263548] disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"

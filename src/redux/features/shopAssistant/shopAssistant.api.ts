@@ -26,6 +26,8 @@ export interface IShopAssistantProduct {
 export interface IShopAssistantReply {
   reply: string;
   products: IShopAssistantProduct[];
+  /** Short answers or follow-up questions the customer can tap to send. */
+  quickReplies?: string[];
 }
 
 export const shopAssistantApi = baseApi.injectEndpoints({
