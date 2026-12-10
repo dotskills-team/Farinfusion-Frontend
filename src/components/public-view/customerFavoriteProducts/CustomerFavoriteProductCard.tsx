@@ -21,6 +21,7 @@ import {
 import QuickViewModal from "../common/QuickViewModal";
 import Link from "next/link";
 import { AnalyticsEvents } from "@/lib/analytics";
+import { useHydrated } from "@/hooks/useHydrated";
 
 function IconButton({
   label,
@@ -62,7 +63,9 @@ export function CustomerFavoriteProductCard({
 
   const dispatch = useDispatch();
   const wishlistItems = useSelector((state: RootState) => state.wish.items);
-  const wished = wishlistItems.some((item) => item._id === product._id);
+  const hydrated = useHydrated();
+  const wished =
+    hydrated && wishlistItems.some((item) => item._id === product._id);
   const isOutOfStock = !product?.availableStock || product?.availableStock <= 0;
 
   const displayImage = product.images?.[0] ?? "/placeholder.png";
@@ -244,11 +247,11 @@ const handleCardClick = () => {
               >
                 {originalPrice && (
                   <span className="text-xs text-gray-400 line-through">
-                    ৳ {originalPrice.toLocaleString()}.00
+                    ৳ {originalPrice.toLocaleString("en-US")}.00
                   </span>
                 )}
                 <span className="text-sm font-bold text-[#F5A623]">
-                  ৳ {displayPrice.toLocaleString()}.00
+                  ৳ {displayPrice.toLocaleString("en-US")}.00
                 </span>
               </div>
 

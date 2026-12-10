@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/tooltip";
 import QuickViewModal from "./QuickViewModal";
 import { AnalyticsEvents } from "@/lib/analytics";
+import { useHydrated } from "@/hooks/useHydrated";
 
 interface ProductCardProps {
   product: any;
@@ -40,7 +41,9 @@ const ProductCard = ({ product, index }: ProductCardProps) => {
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const wishlistItems = useSelector((state: RootState) => state.wish.items);
 
-  const wished = wishlistItems.some((item) => item._id === product._id);
+  const hydrated = useHydrated();
+  const wished =
+    hydrated && wishlistItems.some((item) => item._id === product._id);
   // const hasDiscount = typeof discountPrice === "number" && discountPrice > price;
   const hasDiscount =
     typeof discountPrice === "number" &&

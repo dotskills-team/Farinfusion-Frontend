@@ -1,3 +1,8 @@
+import { Suspense } from "react";
+import BestSellingSkeleton from "./BestSellingSkeleton";
+import CategoryListSkeleton from "./CategoryListSkeleton";
+import CustomerFavoritesSkeleton from "./CustomerFavoritesSkeleton";
+import ProductListSkeleton from "./ProductListSkeleton";
 import CategoryList from "@/components/public-view/category/CategoryList";
 import ProductList from "@/components/public-view/product/ProductList";
 import HeroSection from "@/components/home/HeroSection";
@@ -12,11 +17,20 @@ const HomePage = () => {
     <div className={""}>
       <HeroSection />
       <div className={"space-y-5"}>
-        <CategoryList />
-        <CustomerFavorites />
-        <ProductList />
+        <Suspense fallback={<CategoryListSkeleton />}>
+          <CategoryList />
+        </Suspense>
+        <Suspense fallback={<CustomerFavoritesSkeleton />}>
+          <CustomerFavorites />
+        </Suspense>
+        <Suspense fallback={<ProductListSkeleton />}>
+          <ProductList />
+        </Suspense>
         <div id="best-selling">
-          <BestSellingProducts />
+          {/* Streams in when its data arrives; the rest of the page doesn't wait. */}
+          <Suspense fallback={<BestSellingSkeleton />}>
+            <BestSellingProducts />
+          </Suspense>
         </div>
         <ProductVerificationSection />
         <ReviewsCarousel />

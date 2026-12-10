@@ -1,22 +1,8 @@
 import { BestSellingProductsClient } from "./BestSellingProductsClient";
-
-async function getBestSellingProducts() {
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/product/all-products?isBestSelling=true&limit=500`,
-    {
-      cache: "no-store",
-    },
-  );
-
-  if (!res.ok) return [];
-
-  const data = await res.json();
-
-  return data?.data || [];
-}
+import { getHomeProducts } from "./homeProducts";
 
 export default async function BestSellingProducts() {
-  const products = await getBestSellingProducts();
+  const products = await getHomeProducts("isBestSelling=true&limit=500");
 
-  return <BestSellingProductsClient products={products} />;
+  return <BestSellingProductsClient products={products ?? []} />;
 }

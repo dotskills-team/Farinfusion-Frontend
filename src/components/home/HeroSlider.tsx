@@ -41,13 +41,16 @@ export default function HeroSlider() {
                 effect="fade"
                 className="h-full"
             >
-                {slides.map((slide) => (
+                {slides.map((slide, index) => (
                     <SwiperSlide key={slide.id}>
                         <div className={`relative h-full ${slide.bg}`}>
+                            {/* The first slide is the first thing seen, so load it right away. */}
                             <Image
                                 src={slide.image}
                                 alt="hero"
                                 fill
+                                priority={index === 0}
+                                sizes="(min-width: 1024px) 50vw, 100vw"
                                 className="object-cover"
                             />
                         </div>
