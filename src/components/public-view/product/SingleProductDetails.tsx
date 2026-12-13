@@ -30,6 +30,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { addToCart } from "@/redux/slices/CartSlice";
 import SingleProductSkeleton from "./SingleProductSkeleton";
+import MobileActionBar from "@/components/public-view/common/MobileActionBar";
+import ProductReviews from "@/components/public-view/product/ProductReviews";
 import { AnalyticsEvents } from "@/lib/analytics";
 
 const SingleProductDetails = () => {
@@ -74,6 +76,26 @@ const SingleProductDetails = () => {
   }, [recentProducts]);
 
   const [qty, setQty] = useState(1);
+
+  // The mobile buy bar shows only while the main buttons are off screen, and
+  // stays out of the way once the footer is reached.
+  const [ctaEl, setCtaEl] = useState<HTMLDivElement | null>(null);
+  const [showBuyBar, setShowBuyBar] = useState(false);
+
+  useEffect(() => {
+    if (!ctaEl) return;
+    const footer = document.querySelector("footer");
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) =>
+        e.isIntersecting ? visible.add(e.target) : visible.delete(e.target),
+      );
+      setShowBuyBar(visible.size === 0);
+    });
+    observer.observe(ctaEl);
+    if (footer) observer.observe(footer);
+    return () => observer.disconnect();
+  }, [ctaEl]);
 
   const cartItem = cartList.find(
     (item) => item?.slug === product?.slug || item?._id === product?._id,
@@ -195,8 +217,8 @@ const SingleProductDetails = () => {
       {/* MAIN CONTENT */}
       <div className="w-full bg-white rounded-2xl shadow-sm overflow-hidden">
         <div className="w-full bg-linear-to-br from-amber-50 via-orange-50/60 to-amber-100/40">
-          <div className="container mx-auto py-10">
-            <div className="flex flex-col lg:flex-row gap-6 p-4">
+          <div className="container mx-auto py-3 lg:py-10">
+            <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 p-3 lg:p-4">
               {/* LEFT — Gallery */}
               <div className="lg:w-[50%]">
                 <div className="rounded-2xl overflow-hidden bg-white shadow-sm ring-1 ring-amber-100">
@@ -209,7 +231,7 @@ const SingleProductDetails = () => {
               </div>
 
               {/* RIGHT — Info Card */}
-              <div className="flex-1 flex flex-col gap-5 bg-white shadow-md rounded-2xl p-6 sm:p-7 border border-amber-100/70">
+              <div className="flex-1 flex flex-col gap-4 lg:gap-5 bg-white shadow-md rounded-2xl p-4 sm:p-7 border border-amber-100/70">
                 {/* Title */}
                 <h1 className="text-2xl lg:text-[26px] font-bold text-amber-600 leading-snug">
                   {title}
@@ -229,22 +251,6 @@ const SingleProductDetails = () => {
                           className="font-semibold text-amber-600 hover:text-amber-700  transition-colors duration-200 cursor-pointer"
                         >
                           {brand?.title}
-                        </button>
-                      </span>
-                    </li>
-                  )}
-                  {product?.title && (
-                    <li className="flex gap-2">
-                      {/* <span className="mt-2 h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" /> */}
-                      <span>
-                        Product Name:{" "}
-                        <button
-                          onClick={() =>
-                            router.push(`/product/${product?.slug}`)
-                          }
-                          className="font-semibold text-amber-600 hover:text-amber-700  transition-colors duration-200 cursor-pointer"
-                        >
-                          {product?.title}
                         </button>
                       </span>
                     </li>
@@ -357,7 +363,7 @@ const SingleProductDetails = () => {
                   </div>
                 </div>
                 {/* CTA Buttons */}
-                <div className="mt-auto pt-6 border-t border-amber-100">
+                <div ref={setCtaEl} className="mt-auto pt-4 lg:pt-6 border-t border-amber-100">
                   <div className="flex gap-3 flex-wrap">
                     {isOutOfStock ? (
                       <button
@@ -370,7 +376,7 @@ const SingleProductDetails = () => {
                       <>
                         <button
                           onClick={handleAddToCart}
-                          className="group cursor-pointer pointer-events-auto flex-1 min-w-44 h-12 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-full shadow-md shadow-amber-200 hover:shadow-lg hover:shadow-amber-300 transform transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 flex items-center justify-center gap-2"
+                          className="group cursor-pointer pointer-events-auto flex-1 min-w-44 h-12 bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400 font-bold rounded-full shadow-md hover:shadow-lg transform transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 active:scale-95 flex items-center justify-center gap-2"
                         >
                           {/* <ShoppingCart className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" /> */}
                           Add To Cart
@@ -428,6 +434,8 @@ const SingleProductDetails = () => {
           />
         </div>
 
+        {product._id && <ProductReviews key={product._id} productId={product._id} />}
+
         {/* RECENT PRODUCTS CAROUSEL */}
         {recentProducts.length > 0 && (
           <div className="bg-gray-50 dark:bg-slate-900 py-12 border-t border-gray-200 dark:border-gray-800">
@@ -435,7 +443,7 @@ const SingleProductDetails = () => {
               {/* Header */}
               <div className="space-y-2">
                 <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 dark:text-white">
-                  Recently Viewed Products
+                  New Arrivals
                 </h2>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
                   Explore more products from our collection
@@ -471,6 +479,29 @@ const SingleProductDetails = () => {
           </div>
         )}
       </div>
+
+      {showBuyBar && !isOutOfStock && (
+        <MobileActionBar className="fixed inset-x-0">
+          <div className="min-w-0 shrink-0">
+            <p className="text-[11px] leading-none text-gray-500">Price</p>
+            <p className="text-lg font-extrabold text-gray-900">৳{displayPrice}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            className="h-11 flex-1 whitespace-nowrap rounded-full border-2 border-[#1e2a38] text-[13px] font-bold text-[#1e2a38] active:scale-95"
+          >
+            Add To Cart
+          </button>
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            className="h-11 flex-1 whitespace-nowrap rounded-full bg-amber-500 text-[13px] font-bold text-white active:scale-95"
+          >
+            Buy Now
+          </button>
+        </MobileActionBar>
+      )}
     </div>
   );
 };

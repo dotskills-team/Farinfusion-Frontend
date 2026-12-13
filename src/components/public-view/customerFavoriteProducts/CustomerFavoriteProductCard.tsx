@@ -160,7 +160,7 @@ const handleCardClick = () => {
           {/* Image */}
           <div className="relative w-full overflow-hidden rounded-md">
             {discountPercent && (
-              <Badge className="absolute top-3 left-3 z-10 text-white text-xs font-bold rounded-full px-2 bg-[#F5A623] hover:bg-[#F5A623]">
+              <Badge className="absolute top-3 left-3 z-10 text-white text-xs font-bold rounded-full px-2 bg-[#e1c55c] hover:bg-[#e1c55c]">
                 -{discountPercent}%
               </Badge>
             )}
@@ -197,7 +197,7 @@ const handleCardClick = () => {
                   size={14}
                   className={
                     wished
-                      ? "fill-[#F5A623] stroke-[#F5A623]"
+                      ? "fill-[#e1c55c] stroke-[#e1c55c]"
                       : "stroke-gray-500 fill-none"
                   }
                 />
@@ -250,7 +250,7 @@ const handleCardClick = () => {
                     ৳ {originalPrice.toLocaleString("en-US")}.00
                   </span>
                 )}
-                <span className="text-sm font-bold text-[#F5A623]">
+                <span className="text-sm font-bold text-[#e1c55c]">
                   ৳ {displayPrice.toLocaleString("en-US")}.00
                 </span>
               </div>

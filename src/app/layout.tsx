@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Open_Sans } from "next/font/google";
+import { Gelasio, Geist, Geist_Mono, Open_Sans } from "next/font/google";
 import "./globals.css";
 import { UserProvider } from "@/context/UserContext";
 import ReduxProvider from "@/providers/ReduxProvider";
@@ -17,6 +17,14 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+// Same letter shapes as Georgia, for devices (mostly Android) that lack Georgia
+const gelasio = Gelasio({
+  variable: "--font-gelasio",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  preload: false,
 });
 
 const openSans = Open_Sans({
@@ -97,7 +105,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable}  h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable} ${gelasio.variable}  h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {/* Google Tag Manager */}

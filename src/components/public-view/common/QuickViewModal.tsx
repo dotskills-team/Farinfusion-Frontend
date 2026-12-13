@@ -136,7 +136,7 @@ const QuickViewModal = ({
 
             {/* PRICE */}
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xl sm:text-2xl font-bold text-[#F5A623]">
+              <span className="text-xl sm:text-2xl font-bold text-[#e1c55c]">
                 ৳ {displayPrice?.toLocaleString()}.00
               </span>
 

@@ -564,7 +564,7 @@ export default function AllProductList() {
           <div className="flex-1 min-w-0">
 
             {/* Shop header bar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 dark:border-gray-700/60 dark:bg-gray-900 shadow-sm">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 sm:gap-3 sm:px-4 sm:py-3 dark:border-gray-700/60 dark:bg-gray-900 shadow-sm">
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold text-gray-900 dark:text-gray-50">
                   Shop
@@ -594,10 +594,10 @@ export default function AllProductList() {
                 </Sheet>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-3">
                 {/* Per-page selector */}
                 <div className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-                  <span>Show:</span>
+                  <span className="hidden sm:inline">Show:</span>
                   {[9, 12, 18, 24].map((n) => (
                     <button
                       key={n}
@@ -674,7 +674,7 @@ export default function AllProductList() {
                   value={sort}
                   onValueChange={(v) => { setSort(v); setPage(1); }}
                 >
-                  <SelectTrigger className="h-9 w-44 rounded-lg border-gray-200 bg-gray-50/60 text-xs dark:border-gray-700 dark:bg-gray-800/60">
+                  <SelectTrigger className="h-9 w-36 rounded-lg sm:w-44 border-gray-200 bg-gray-50/60 text-xs dark:border-gray-700 dark:bg-gray-800/60">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
@@ -772,7 +772,7 @@ export default function AllProductList() {
             ) : (
               <div
                 className={cn(
-                  "grid gap-4",
+                  "grid gap-2.5 sm:gap-4",
                   viewMode === "grid-3"
                     ? "grid-cols-2 xl:grid-cols-3"
                     : viewMode === "grid-4"

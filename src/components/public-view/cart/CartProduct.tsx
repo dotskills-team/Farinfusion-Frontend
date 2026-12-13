@@ -31,7 +31,7 @@ const CartProduct = () => {
                 if (!isHovering) {
                     api.scrollNext();
                 }
-            }, 2500);
+            }, 4000);
         };
 
         const carouselRoot = api.rootNode();

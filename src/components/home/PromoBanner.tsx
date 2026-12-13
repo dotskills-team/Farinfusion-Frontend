@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 
 interface Props {
     image: string;
@@ -9,7 +10,7 @@ interface Props {
 
 export default function PromoBanner({ image }: Props) {
     return (
-        <div className="relative overflow-hidden rounded-xl group">
+        <Link href="/shop" className="relative block overflow-hidden rounded-xl group">
             <Image
                 src={image}
                 alt="banner"
@@ -23,6 +24,6 @@ export default function PromoBanner({ image }: Props) {
                     {buttonText}
                 </Button>
             </div> */}
-        </div>
+        </Link>
     );
 }

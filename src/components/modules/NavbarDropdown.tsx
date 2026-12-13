@@ -29,7 +29,7 @@ export function NavbarDropdown({ user, onLogout }: any) {
         <DropdownMenuTrigger asChild>
           <Button
               variant="outline"
-              className="p-0 rounded-full cursor-pointer border-2 border-[#c9a84c] h-7 w-7 flex items-center justify-center"
+              className="p-0 rounded-full cursor-pointer border-2 border-[#e1c55c] h-7 w-7 flex items-center justify-center"
           >
             <User />
           </Button>

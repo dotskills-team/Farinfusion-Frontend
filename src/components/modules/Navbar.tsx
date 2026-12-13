@@ -105,16 +105,16 @@ const Navbar: FC = () => {
   return (
     <>
       {/* Header Bar */}
-      <header className="w-full primaryDark dark:bg-slate-950 border-b border-slate-700 z-40 transition-colors duration-300">
+      <header className="hidden lg:block w-full primaryDark dark:bg-slate-950 border-b border-slate-700 z-40 transition-colors duration-300">
         {/* ── Mobile header ── */}
         <div className="flex lg:hidden items-center container mx-auto justify-between h-16 px-4 gap-2">
-          <Link href="/" aria-label="Farin Fusion home">
+          <Link href="/" aria-label="Farin Fusion home" className="logo-press">
             <Image
               src="/assets/FRN-Logo-scaled.webp"
               alt="Farin Fusion"
               width={120}
               height={36}
-              className="h-8 w-auto object-contain"
+              className="h-9 w-auto object-contain"
               priority
             />
           </Link>
@@ -122,20 +122,20 @@ const Navbar: FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => router.push("/wishlist")}
-              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
             >
               <Heart className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                 {wishlistCount}
               </span>
             </button>
 
             <button
               onClick={() => router.push("/cart")}
-              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
             >
               <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                 {cartCount}
               </span>
             </button>
@@ -148,7 +148,7 @@ const Navbar: FC = () => {
           {/* Logo */}
           <Link
             href="/"
-            className="shrink-0 flex gap-4 items-center"
+            className="logo-press shrink-0 flex gap-4 items-center"
             aria-label="Farin Fusion home"
           >
             <Image
@@ -218,20 +218,20 @@ const Navbar: FC = () => {
             {/* Wishlist */}
             <button
               onClick={() => router.push("/wishlist")}
-              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
             >
               <Heart className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                 {wishlistCount}
               </span>
             </button>
 
             <button
               onClick={() => router.push("/cart")}
-              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+              className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
             >
               <ShoppingCart className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                 {cartCount}
               </span>
             </button>
@@ -246,7 +246,7 @@ const Navbar: FC = () => {
                   onClick={
                     loginOpen ? handleCloseAuth : () => setLoginOpen(true)
                   }
-                  className="px-2 text-white hover:text-[#c9a84c] hover:bg-transparent"
+                  className="px-2 text-white hover:text-[#e1c55c] hover:bg-transparent"
                 >
                   Login
                 </Button>
@@ -256,7 +256,7 @@ const Navbar: FC = () => {
                   onClick={
                     signupOpen ? handleCloseAuth : () => setSignupOpen(true)
                   }
-                  className="px-2 text-white hover:text-[#c9a84c] hover:bg-transparent"
+                  className="px-2 text-white hover:text-[#e1c55c] hover:bg-transparent"
                 >
                   Register
                 </Button>

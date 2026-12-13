@@ -8,6 +8,7 @@ import NavbarMenu from "@/components/modules/NavbarMenu";
 import FarinFusionFooter from "@/components/public-view/common/FarinFusionFooter";
 import {TooltipProvider} from "@/components/ui/tooltip";
 import ShopAssistantWidget from "@/components/shop-assistant/ShopAssistantWidget";
+import MobileBottomNav from "@/components/public-view/common/MobileBottomNav";
 
 
 export default async function CommonLayout({
@@ -21,8 +22,9 @@ export default async function CommonLayout({
             <AnnouncementBar />
             <Navbar />
             <NavbarMenu />
-            <main>{children}</main>
+            <main className="storefront">{children}</main>
             <FarinFusionFooter />
+            <MobileBottomNav />
             <ShopAssistantWidget />
             {/* </UserProvider> */}
         </TooltipProvider>

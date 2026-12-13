@@ -24,7 +24,7 @@ const CategoryListClient = ({ categories }: { categories: ICategory[] }) => {
 
     const interval = setInterval(() => {
       api.scrollNext();
-    }, 2000); // 2 sec
+    }, 4000); // 2 sec
 
     return () => clearInterval(interval);
   }, [api]);
@@ -33,7 +33,7 @@ const CategoryListClient = ({ categories }: { categories: ICategory[] }) => {
     <section className="container max-w-352 mx-auto px-5 py-5 sm:py-10 w-full">
       {/* Heading */}
       <div className="text-center mb-8 ">
-        <h2 className="text-2xl sm:text-3xl font-bold uppercase  heading-animate">
+        <h2 className="text-2xl sm:text-3xl font-bold uppercase heading-animate">
           <span className="">Signature Categories</span>
         </h2>
         <p className="mt-2 text-sm sm:text-base font-semibold text-[#1e2a38]">
@@ -80,8 +80,8 @@ const CategoryListClient = ({ categories }: { categories: ICategory[] }) => {
             ))}
           </CarouselContent>
 
-          <CarouselPrevious className="left-0  bg-[#1e2a38] hover:bg-[#c9a227] text-white border-none" />
-          <CarouselNext className="right-0  bg-[#1e2a38] hover:bg-[#c9a227] text-white border-none" />
+          <CarouselPrevious className="left-0  bg-[#1e2a38] hover:bg-[#e1c55c] text-white border-none" />
+          <CarouselNext className="right-0  bg-[#1e2a38] hover:bg-[#e1c55c] text-white border-none" />
         </Carousel>
       </div>
     </section>

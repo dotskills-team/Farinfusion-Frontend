@@ -31,7 +31,6 @@ const NavSheet: FC<MobileNavSheetProps> = ({
   const menuItems = [
     { label: 'Promotions', href: '/promotions', icon: '🎉' },
     { label: 'Home', href: '/', icon: '🏠', highlight: true },
-    { label: 'Stores', href: '/stores', icon: '🏪' },
     { label: 'Our Contacts', href: '/contact', icon: '📞' },
     { label: 'Delivery & Return', href: '/delivery', icon: '🚚' },
     { label: 'Outlet', href: '/outlet', icon: '🏷️' },

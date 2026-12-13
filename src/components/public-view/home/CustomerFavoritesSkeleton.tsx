@@ -14,7 +14,7 @@ export default function CustomerFavoritesSkeleton() {
 
         <div
           className="rounded-2xl p-4 sm:p-6 overflow-hidden"
-          style={{ border: "2px solid #F5A623" }}
+          style={{ border: "2px solid #e1c55c" }}
         >
           <div className="flex gap-3">
             {Array.from({ length: 5 }).map((_, i) => (

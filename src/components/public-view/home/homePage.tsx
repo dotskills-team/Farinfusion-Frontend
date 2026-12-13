@@ -16,7 +16,7 @@ const HomePage = () => {
   return (
     <div className={""}>
       <HeroSection />
-      <div className={"space-y-5"}>
+      <div className={"space-y-2"}>
         <Suspense fallback={<CategoryListSkeleton />}>
           <CategoryList />
         </Suspense>

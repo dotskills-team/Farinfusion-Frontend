@@ -10,14 +10,7 @@ import { useGetAllCategoriesQuery } from "@/redux/features/category/category.api
 
 const usefulLinks = [
   { title: "Blog", link: "/blog" },
-  { title: "Stores", link: "/stores" },
   { title: "Our contacts", link: "/our-contacts" },
-];
-
-const footerMenu = [
-  { title: "Blog", link: "/blog" },
-  { title: "Our contacts", link: "/our-contacts" },
-  { title: "Stores", link: "/stores" },
   { title: "Delivery & Return", link: "/delivery-return" },
 ];
 
@@ -47,20 +40,20 @@ export default function FarinFusionFooter() {
         <FooterServiceStrip />
       </div>
 
-      <div className="container max-w-352 mx-auto px-4 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          <div>
-            <Link href="/">
+      <div className="container max-w-352 mx-auto px-4 py-7 lg:py-14">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4 lg:gap-10">
+          <div className="col-span-2 lg:col-span-1">
+            <Link href="/" className="logo-press inline-block">
               <Image
                 src="/assets/FRN-Logo-scaled.webp"
                 alt="Farin Fusion"
                 width={180}
                 height={50}
-                className="mb-4 w-80"
+                className="mb-3 w-44 lg:mb-4 lg:w-80"
               />
             </Link>
 
-            <p className="text-sm text-white/60 leading-relaxed max-w-xs">
+            <p className="text-xs leading-relaxed text-white/60 sm:text-sm lg:max-w-xs">
               At FarinFusion, we don’t just sell products — we deliver skincare
               solutions. Explore authentic, high-quality beauty essentials with
               fast delivery and trusted service across Bangladesh.
@@ -68,13 +61,13 @@ export default function FarinFusionFooter() {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4">Categories</h4>
-            <ul className="space-y-2 text-sm text-white/60">
+            <h4 className="mb-2 text-base font-semibold lg:mb-4 lg:text-lg">Categories</h4>
+            <ul className="space-y-1.5 text-[13px] text-white/60 lg:space-y-2 lg:text-sm">
               {categories?.data?.slice(0, 5).map((category: any) => (
                 <li key={category._id}>
                   <Link
                     href={`/shop?category=${category.slug}`}
-                    className="hover:text-[#e8c97e] transition-colors"
+                    className="hover:text-[#e1c55c] transition-colors"
                   >
                     {category.title}
                   </Link>
@@ -84,11 +77,11 @@ export default function FarinFusionFooter() {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4">Useful Links</h4>
-            <ul className="space-y-2 text-sm text-white/60">
+            <h4 className="mb-2 text-base font-semibold lg:mb-4 lg:text-lg">Useful Links</h4>
+            <ul className="space-y-1.5 text-[13px] text-white/60 lg:space-y-2 lg:text-sm">
               {usefulLinks.map((item) => (
                 <li key={item.title}>
-                  <Link href={item.link} className="hover:text-[#e8c97e]">
+                  <Link href={item.link} className="hover:text-[#e1c55c] transition-colors">
                     {item.title}
                   </Link>
                 </li>
@@ -96,26 +89,15 @@ export default function FarinFusionFooter() {
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Footer Menu</h4>
-            <ul className="space-y-2 text-sm text-white/60 mb-6">
-              {footerMenu.map((item) => (
-                <li key={item.title}>
-                  <Link href={item.link} className="hover:text-[#e8c97e]">
-                    {item.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <h4 className="text-lg font-semibold mb-3">Subscribe us</h4>
+          <div className="col-span-2 flex items-center justify-between lg:col-span-1 lg:block">
+            <h4 className="text-base font-semibold lg:mb-3 lg:text-lg">Subscribe us</h4>
             <div className="flex gap-3">
-              {socials.map(({ icon: Icon, href }, i) => (
+              {socials.map(({ icon: Icon, href }) => (
                 <Link
                   href={href}
-                  target={"_blank"}
-                  key={i}
-                  className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#e8c97e]/20 hover:text-[#e8c97e] transition"
+                  target="_blank"
+                  key={href}
+                  className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#e1c55c]/20 hover:text-[#e1c55c] transition"
                 >
                   <Icon size={16} />
                 </Link>
@@ -124,12 +106,12 @@ export default function FarinFusionFooter() {
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-4 md:flex-row lg:mt-10 lg:pt-6">
           <p className="text-xs text-white/50 text-center md:text-left">
             © {new Date().getFullYear()} FarinFusion | All Rights Reserved.
             Developed by{" "}
             <Link href={"https://dotskillsbd.com"} target="_blank">
-              <span className="text-[#e8c97e] font-medium">DotSkillsBD</span>
+              <span className="text-[#e1c55c] font-medium">DotSkillsBD</span>
             </Link>
           </p>
 
@@ -140,6 +122,7 @@ export default function FarinFusionFooter() {
             height={220}
             priority
             quality={90}
+            className="h-auto w-44 lg:w-[220px]"
           />
         </div>
       </div>

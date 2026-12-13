@@ -107,6 +107,67 @@ function LogoMark({ size }: { size: number }) {
   );
 }
 
+/** How long the "Shop with AI" bubble stays in and out. */
+const TEASER_HIDDEN_MS = 5000;
+const TEASER_SHOWN_MS = 3500;
+
+/** The closed state: a round button with a bubble that pops out now and then. */
+function LauncherButton({ onOpen }: { onOpen: () => void }) {
+  const [showTeaser, setShowTeaser] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(
+      () => setShowTeaser((shown) => !shown),
+      showTeaser ? TEASER_SHOWN_MS : TEASER_HIDDEN_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [showTeaser]);
+
+  return (
+    <div className="fixed bottom-3 right-3 z-50 sm:bottom-5 sm:right-5 max-lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] max-lg:left-1/2 max-lg:right-auto max-lg:-translate-x-1/2">
+      {/* The button below carries the label, so the bubble is visual only. */}
+      <div
+        aria-hidden="true"
+        onClick={onOpen}
+        className={`absolute bottom-full right-0 mb-2.5 origin-bottom-right cursor-pointer whitespace-nowrap rounded-2xl border border-amber-400/60 bg-[#1e2a38] px-3.5 py-2 shadow-xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none max-lg:left-1/2 max-lg:right-auto max-lg:mb-4 max-lg:origin-bottom max-lg:-translate-x-1/2 max-lg:[body[data-action-bar]_&]:hidden ${
+          showTeaser
+            ? "translate-y-0 scale-100 opacity-100"
+            : "pointer-events-none translate-y-8 scale-0 opacity-0"
+        }`}
+      >
+        <p className="text-[13px] font-bold leading-tight text-amber-400">
+          ✨ Shop with AI
+        </p>
+        <p className="text-[11px] leading-tight text-gray-300">
+          Find the right product
+        </p>
+        {/* Tail pointing down at the middle of the button. */}
+        <span className="absolute -bottom-[5px] right-[29px] max-lg:right-[calc(50%-5px)] h-2.5 w-2.5 rotate-45 border-b border-r border-amber-400/60 bg-[#1e2a38]" />
+      </div>
+
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label="Open Shop with AI"
+        className="relative flex h-[68px] w-[68px] max-lg:h-[60px] max-lg:w-[60px] max-lg:origin-bottom max-lg:[body[data-action-bar]_&]:scale-[0.72] items-center justify-center overflow-hidden rounded-full shadow-lg transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-xl hover:shadow-fuchsia-500/30"
+      >
+        {/* Spinning RGB border: only the 5px ring around the navy padding shows. */}
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 animate-spin [animation-duration:3s] motion-reduce:animate-none"
+          style={{
+            background:
+              "conic-gradient(#ff0040, #ffb000, #30ff60, #00d0ff, #6040ff, #ff00c8, #ff0040)",
+          }}
+        />
+        <span className="relative flex h-[58px] w-[58px] max-lg:h-[50px] max-lg:w-[50px] items-center justify-center rounded-full bg-[#1e2a38]">
+          <LogoMark size={48} />
+        </span>
+      </button>
+    </div>
+  );
+}
+
 /** Common Banglish words, to show the thinking steps in Bangla for Banglish writers too. */
 const BANGLISH_WORDS = new Set([
   "ami", "amar", "apni", "apnar", "ki", "kivabe", "kemon", "korbo", "kori",
@@ -352,31 +413,16 @@ export default function ShopAssistantWidget() {
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close Shop with AI"
-          className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#1e2a38] text-amber-400 shadow-lg ring-2 ring-amber-400/60 transition-[box-shadow,background-color] duration-300 ease-out hover:bg-[#263548] hover:shadow-xl hover:shadow-amber-400/25 hover:ring-amber-400 active:bg-[#1e2a38]"
+          className="fixed bottom-3 right-3 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#1e2a38] text-amber-400 shadow-lg ring-2 ring-amber-400/60 transition-[box-shadow,background-color] duration-300 ease-out hover:bg-[#263548] hover:ring-amber-400 sm:bottom-5 sm:right-5 max-lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom))] max-lg:left-1/2 max-lg:right-auto max-lg:-translate-x-1/2 max-lg:[body[data-action-bar]_&]:scale-[0.8]"
         >
           <X size={24} />
         </button>
       ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          aria-label="Open Shop with AI"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#1e2a38] py-1.5 pl-1.5 pr-4 shadow-lg ring-2 ring-amber-400/60 transition-[box-shadow,background-color] duration-300 ease-out hover:bg-[#263548] hover:shadow-xl hover:shadow-amber-400/25 hover:ring-amber-400 active:bg-[#1e2a38]"
-        >
-          <LogoMark size={44} />
-          <span className="flex flex-col items-start leading-tight">
-            <span className="text-sm font-bold text-amber-400">
-              Shop with AI
-            </span>
-            <span className="text-[11px] text-gray-300">
-              Find the right product
-            </span>
-          </span>
-        </button>
+        <LauncherButton onOpen={() => setIsOpen(true)} />
       )}
 
       {isOpen && (
-        <div className="fixed bottom-24 right-4 z-50 flex h-[min(600px,calc(100dvh-8rem))] w-[440px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+        <div className="fixed bottom-[88px] right-4 z-50 flex h-[min(600px,calc(100dvh-7rem))] sm:bottom-24 max-lg:bottom-[calc(var(--bottom-nav,0px)+2rem)] max-lg:h-[min(600px,calc(100dvh-var(--bottom-nav,0px)-4rem))] w-[440px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
           <div className="flex items-center gap-3 bg-[#1e2a38] px-4 py-3 text-white">
             <LogoMark size={40} />
             <div className="min-w-0 flex-1">

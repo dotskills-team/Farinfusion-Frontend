@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   X,
   MapPin,
@@ -18,7 +18,7 @@ import {
   ArrowRight,
   ShoppingBag,
   Wallet,
-  Instagram,
+  MessageCircle,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -61,6 +61,8 @@ interface DeliveryAreaOption {
   description: string;
 }
 
+import MobileActionBar from "@/components/public-view/common/MobileActionBar";
+
 const DELIVERY_AREAS: DeliveryAreaOption[] = [
   {
     value: "INSIDE_DHAKA",
@@ -86,7 +88,9 @@ const DELIVERY_AREAS: DeliveryAreaOption[] = [
 ];
 
 const detectDeliveryArea = (address: string): DeliveryAreaValue => {
+  // NFC on both sides so that য়/ড় typed either way still match
   const normalizedAddress = address
+    .normalize("NFC")
     .toLowerCase()
     .trim()
     .replace(/[.,/()-]/g, " ");
@@ -99,9 +103,11 @@ const detectDeliveryArea = (address: string): DeliveryAreaValue => {
     "keranigonj",
   ];
 
+  savarKeraniganjKeywords.push("সাভার", "কেরানীগঞ্জ", "কেরানিগঞ্জ");
+
   if (
     savarKeraniganjKeywords.some((keyword) =>
-      normalizedAddress.includes(keyword),
+      normalizedAddress.includes(keyword.normalize("NFC")),
     )
   ) {
     return "SAVAR_KERANIGANJ";
@@ -167,10 +173,67 @@ const detectDeliveryArea = (address: string): DeliveryAreaValue => {
     "jhalokathi",
     "bhola",
     "patuakhali",
+    "চট্টগ্রাম",
+    "সিলেট",
+    "কুমিল্লা",
+    "রাজশাহী",
+    "খুলনা",
+    "বরিশাল",
+    "রংপুর",
+    "ময়মনসিংহ",
+    "গাজীপুর",
+    "গাজিপুর",
+    "নারায়ণগঞ্জ",
+    "কিশোরগঞ্জ",
+    "টাঙ্গাইল",
+    "বগুড়া",
+    "যশোর",
+    "দিনাজপুর",
+    "কক্সবাজার",
+    "নোয়াখালী",
+    "নোয়াখালি",
+    "ফেনী",
+    "ব্রাহ্মণবাড়িয়া",
+    "হবিগঞ্জ",
+    "মৌলভীবাজার",
+    "সুনামগঞ্জ",
+    "ফরিদপুর",
+    "গোপালগঞ্জ",
+    "মাদারীপুর",
+    "শরীয়তপুর",
+    "মুন্সিগঞ্জ",
+    "মুন্সীগঞ্জ",
+    "মানিকগঞ্জ",
+    "রাজবাড়ী",
+    "পাবনা",
+    "সিরাজগঞ্জ",
+    "নওগাঁ",
+    "নাটোর",
+    "চাঁপাইনবাবগঞ্জ",
+    "জয়পুরহাট",
+    "কুড়িগ্রাম",
+    "লালমনিরহাট",
+    "নীলফামারী",
+    "ঠাকুরগাঁও",
+    "পঞ্চগড়",
+    "সাতক্ষীরা",
+    "বাগেরহাট",
+    "চুয়াডাঙ্গা",
+    "কুষ্টিয়া",
+    "মেহেরপুর",
+    "ঝিনাইদহ",
+    "মাগুরা",
+    "নড়াইল",
+    "পিরোজপুর",
+    "ঝালকাঠি",
+    "ভোলা",
+    "পটুয়াখালী",
   ];
 
   if (
-    outsideDhakaKeywords.some((keyword) => normalizedAddress.includes(keyword))
+    outsideDhakaKeywords.some((keyword) =>
+      normalizedAddress.includes(keyword.normalize("NFC")),
+    )
   ) {
     return "OUTSIDE_DHAKA";
   }
@@ -197,8 +260,6 @@ export default function CheckoutPage() {
   const dispatch = useDispatch();
   const router = useRouter();
 
-  const [discount, setDiscount] = useState(0);
-  const [finalTotal, setFinalTotal] = useState(0);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [orderInfo, setOrderInfo] = useState<any>(null);
 
@@ -208,6 +269,8 @@ export default function CheckoutPage() {
   const selectedArea =
     DELIVERY_AREAS.find((a) => a.value === deliveryArea) ?? DELIVERY_AREAS[0];
   const deliveryCharge = selectedArea.charge; // ← always derived, never editable
+  // Set once the customer picks an area, so typing the address cannot undo it
+  const isAreaChosen = useRef(false);
 
   const {
     register,
@@ -222,9 +285,11 @@ export default function CheckoutPage() {
   const { data: user } = useGetMeQuery(undefined);
 
   const [couponCode, setCouponCode] = useState("");
-  const [appliedCoupon, setAppliedCoupon] = useState<string | null | undefined>(
-    null,
-  );
+  const [coupon, setCoupon] = useState<{
+    code: string;
+    total: number;
+    discount: number;
+  } | null>(null);
 
   const [applyCoupon, { isLoading: isApplying }] = useApplyCouponMutation();
   const [createOrder, { isLoading: isCreatingOrder }] =
@@ -245,7 +310,10 @@ export default function CheckoutPage() {
     (item) => item.quantity > item.availableStock,
   );
 
-  const subtotal = finalTotal || cartTotal;
+  const isCouponCurrent = coupon !== null && coupon.total === cartTotal;
+  const appliedCoupon = isCouponCurrent ? coupon.code : null;
+  const discount = isCouponCurrent ? Math.min(coupon.discount, cartTotal) : 0;
+  const subtotal = cartTotal - discount;
   // Grand Total = Subtotal − Discount + Shipping Charge
   const payableTotal = subtotal + Number(deliveryCharge || 0);
 
@@ -264,9 +332,11 @@ export default function CheckoutPage() {
       }).unwrap();
 
       if (res) {
-        setDiscount(res.data.discount);
-        setFinalTotal(res.data.finalTotal);
-        setAppliedCoupon(couponCode.toUpperCase());
+        setCoupon({
+          code: couponCode.toUpperCase(),
+          total: cartTotal,
+          discount: res.data.discount,
+        });
         toast.success("Coupon applied successfully");
         AnalyticsEvents.applyCoupon({
           coupon: couponCode,
@@ -279,18 +349,14 @@ export default function CheckoutPage() {
         });
       }
     } catch {
-      setDiscount(0);
-      setFinalTotal(0);
-      setAppliedCoupon(null);
+      setCoupon(null);
       toast.error("Invalid or expired coupon");
     }
   };
 
   const handleRemoveCoupon = () => {
     setCouponCode("");
-    setDiscount(0);
-    setFinalTotal(0);
-    setAppliedCoupon(null);
+    setCoupon(null);
   };
 
   // ─── Submit — email auto-generated for the payload only ─────────────────────
@@ -360,6 +426,33 @@ export default function CheckoutPage() {
   };
 
   useEffect(() => {
+    if (!coupon || coupon.total === cartTotal || cartTotal <= 0) return;
+
+    let ignore = false;
+
+    applyCoupon({ code: coupon.code, total: cartTotal })
+      .unwrap()
+      .then((res) => {
+        if (ignore) return;
+        setCoupon({
+          code: coupon.code,
+          total: cartTotal,
+          discount: res.data.discount,
+        });
+      })
+      .catch(() => {
+        if (ignore) return;
+        setCoupon(null);
+        toast.error("Coupon no longer applies to this cart");
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [cartTotal, coupon, applyCoupon]);
+
+  useEffect(() => {
+    if (isAreaChosen.current) return;
     if (!addressValue || addressValue.trim().length < 5) {
       return;
     }
@@ -389,11 +482,11 @@ export default function CheckoutPage() {
     <div className="max-w-354 mx-auto min-h-screen bg-gray-50 dark:bg-gray-950">
       <CartBreadcrumb hasInvalidQty={hasInvalidQty} />
 
-      <div className="container max-w-354 mx-auto px-4 py-8 grid lg:grid-cols-3 gap-8">
+      <div className="container max-w-354 mx-auto px-4 py-4 lg:py-8 grid lg:grid-cols-3 gap-4 lg:gap-8">
         {/* ══════════════════════ LEFT FORM ══════════════════════ */}
         <div className="lg:col-span-2 space-y-6">
           {/* Billing Details */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-4 sm:p-6">
             <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-gray-50 flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-amber-500" />
               Billing Details
@@ -455,6 +548,7 @@ export default function CheckoutPage() {
                 <Select
                   value={deliveryArea}
                   onValueChange={(value) => {
+                    isAreaChosen.current = true;
                     setDeliveryArea(value as DeliveryAreaValue);
 
                     const area = DELIVERY_AREAS.find(
@@ -520,7 +614,7 @@ export default function CheckoutPage() {
           </div>
 
           {/* Payment */}
-          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
+          <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-4 sm:p-6">
             <div className="flex gap-3 justify-between flex-wrap items-center">
               {" "}
               <h2 className="text-xl font-bold mb-6 text-gray-900 dark:text-gray-50 flex items-center gap-2">
@@ -543,8 +637,7 @@ export default function CheckoutPage() {
 
             <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
               Your personal data will be used to process your order, support
-              your experience throughout this website, and for other purposes
-              described in our{" "}
+              your experience throughout this website.
               {/* <Link href="/privacy-policy">
             <span className="cursor-pointer text-amber-600 dark:text-amber-400 font-semibold hover:underline">
                 privacy policy
@@ -702,7 +795,7 @@ export default function CheckoutPage() {
               type="button"
               onClick={handleSubmit(onSubmitHandler)}
               disabled={isCreatingOrder}
-              className="hover:cursor-pointer w-full h-13 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-base font-semibold py-6 transition-all duration-200 hover:scale-[1.01] active:scale-95 disabled:opacity-60 shadow-md hover:shadow-lg"
+              className="hover:cursor-pointer w-full h-13 rounded-xl bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400 text-base font-semibold py-6 transition-all duration-200 hover:scale-[1.01] active:scale-95 disabled:opacity-60 shadow-md hover:shadow-lg"
             >
               {isCreatingOrder ? (
                 <span className="flex items-center gap-2">
@@ -720,6 +813,23 @@ export default function CheckoutPage() {
           {/* <ReturnPolicy /> */}
         </div>
       </div>
+
+      <MobileActionBar className="sticky">
+        <div className="shrink-0">
+          <p className="text-[11px] leading-none text-gray-500">Grand Total</p>
+          <p className="text-lg font-extrabold tabular-nums text-amber-600">
+            ৳{payableTotal.toLocaleString()}
+          </p>
+        </div>
+        <Button
+          type="button"
+          onClick={handleSubmit(onSubmitHandler)}
+          disabled={isCreatingOrder}
+          className="h-11 flex-1 rounded-xl font-semibold bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400 disabled:opacity-60"
+        >
+          {isCreatingOrder ? "Processing…" : "Place Order"}
+        </Button>
+      </MobileActionBar>
 
       <SuccessModal
         open={showSuccessModal}
@@ -923,11 +1033,15 @@ function SuccessModal({
                 href: "https://www.facebook.com/farinfusion",
               },
               {
-                icon: Instagram,
+                icon: MessageCircle,
                 label: "Messenger",
-                href: "https://www.instagram.com/reel/DQxO68fkbjd/?igsh=MXBzaTNmamZ1bmtqbA",
+                href: "https://m.me/farinfusion",
               },
-              { icon: Phone, label: "WhatsApp", href: "https://wa.me" },
+              {
+                icon: Phone,
+                label: "WhatsApp",
+                href: "https://wa.me/8801805999422",
+              },
             ].map(({ icon: Icon, label, href }) => (
               <a
                 key={label}

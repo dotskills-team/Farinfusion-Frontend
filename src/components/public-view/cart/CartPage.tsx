@@ -22,6 +22,8 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { AnalyticsEvents } from "@/lib/analytics";
 
+import MobileActionBar from "@/components/public-view/common/MobileActionBar";
+
 export default function CartPage() {
   const router = useRouter();
   const dispatch = useDispatch();
@@ -46,12 +48,21 @@ export default function CartPage() {
   AnalyticsEvents.viewCart(cartItems);
 }, [cartItems]);
 
+  const handleCheckout = () => {
+    if (hasInvalidQty) {
+      toast.error("Please fix quantity before checkout");
+      return;
+    }
+    AnalyticsEvents.beginCheckout(cartItems);
+    router.push("/checkout");
+  };
+
   if (cartItems.length === 0) {
     return <EmptyCartList />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6">
+    <div className="min-h-screen bg-gray-50 pt-4 lg:py-6">
       <div className="container mx-auto px-4">
         <CartBreadcrumb hasInvalidQty={hasInvalidQty} />
 
@@ -235,16 +246,8 @@ export default function CartPage() {
               </div>
 
               <Button
-                onClick={() => {
-                  if (hasInvalidQty) {
-                    toast.error("Please fix quantity before checkout");
-                    return;
-                  }
-                  AnalyticsEvents.beginCheckout(cartItems);
-
-                  router.push("/checkout");
-                }}
-                className="cursor-pointer w-full mt-6 bg-yellow-600 hover:bg-yellow-700 text-white font-semibold py-6"
+                onClick={handleCheckout}
+                className="cursor-pointer w-full mt-6 bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400 font-semibold py-6"
               >
                 Proceed To Checkout
               </Button>
@@ -254,6 +257,21 @@ export default function CartPage() {
           </div>
         </div>
       </div>
+
+      <MobileActionBar className="sticky mt-4">
+        <div className="shrink-0">
+          <p className="text-[11px] leading-none text-gray-500">Total</p>
+          <p className="text-lg font-extrabold text-yellow-700">
+            ৳{subtotal.toLocaleString()}
+          </p>
+        </div>
+        <Button
+          onClick={handleCheckout}
+          className="h-11 flex-1 cursor-pointer font-semibold bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400"
+        >
+          Proceed To Checkout
+        </Button>
+      </MobileActionBar>
     </div>
   );
 }

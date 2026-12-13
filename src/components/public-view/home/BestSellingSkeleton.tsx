@@ -3,10 +3,10 @@ import ProductSkeleton from "./ProductSkeleton";
 /** Placeholder for the best-selling section while its products load. */
 export default function BestSellingSkeleton() {
   return (
-    <section className="py-16 max-w-352 mx-auto">
+    <section className="py-6 sm:py-10 max-w-352 mx-auto">
       <div className="container mx-auto px-4">
         <div className="flex justify-center mb-10">
-          <h2 className="px-4 py-2 text-xl md:text-3xl font-black uppercase tracking-wide">
+          <h2 className="text-center text-2xl sm:text-3xl font-bold uppercase heading-animate">
             Our Best Selling Products
           </h2>
         </div>

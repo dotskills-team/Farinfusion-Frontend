@@ -15,7 +15,7 @@ export default function CustomerFavoritesClient({
 }) {
   const autoplay = useRef(
     Autoplay({
-      delay: 3000,
+      delay: 4500,
       stopOnInteraction: false,
       stopOnMouseEnter: true,
       playOnInit: true,
@@ -64,7 +64,7 @@ export default function CustomerFavoritesClient({
       <div className="container mx-auto max-w-352 md:px-0 px-4 py-5 sm:py-10">
         {/* Heading */}
         <div className="text-center mb-8">
-          <h3 className="text-2xl font-bold heading-animate">
+          <h3 className="text-2xl sm:text-3xl font-bold uppercase heading-animate">
             OUR CUSTOMER FAVORITE PRODUCT
           </h3>
 
@@ -76,7 +76,7 @@ export default function CustomerFavoritesClient({
         {/* Wrapper */}
         <div
           className="rounded-2xl p-4 sm:p-6 relative"
-          style={{ border: "2px solid #F5A623" }}
+          style={{ border: "2px solid #e1c55c" }}
         >
           {/* Prev */}
           <button
@@ -84,7 +84,7 @@ export default function CustomerFavoritesClient({
             className="absolute left-2 sm:-left-5 top-1/2 -translate-y-1/2 z-30
               w-9 h-9 rounded-full bg-white shadow-md border border-gray-200
               flex items-center justify-center
-              hover:bg-[#F5A623] hover:border-[#F5A623] hover:text-white
+              hover:bg-[#e1c55c] hover:border-[#e1c55c] hover:text-white
               transition-all duration-200"
             aria-label="Previous"
           >
@@ -97,7 +97,7 @@ export default function CustomerFavoritesClient({
             className="absolute right-2 sm:-right-5 top-1/2 -translate-y-1/2 z-30
               w-9 h-9 rounded-full bg-white shadow-md border border-gray-200
               flex items-center justify-center
-              hover:bg-[#F5A623] hover:border-[#F5A623] hover:text-white
+              hover:bg-[#e1c55c] hover:border-[#e1c55c] hover:text-white
               transition-all duration-200"
             aria-label="Next"
           >

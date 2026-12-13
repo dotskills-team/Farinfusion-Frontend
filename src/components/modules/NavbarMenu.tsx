@@ -148,7 +148,7 @@ const NavbarMenu: React.FC = () => {
                         : "relative"
                     }`}
       >
-        <div className="max-w-354 flex items-center justify-between gap-12 container mx-auto px-5">
+        <div className="max-w-354 flex items-center justify-between gap-2 sm:gap-8 xl:gap-12 container mx-auto px-3 sm:px-5">
           {/* LEFT */}
           <div className="xl:hidden flex items-center gap-5">
             <button
@@ -158,18 +158,19 @@ const NavbarMenu: React.FC = () => {
               <Menu className="w-6 h-6" />
             </button>
           </div>
-          {isSticky && (
-            <Link href={"/"}>
+          <Link
+            href={"/"}
+            className={`logo-press min-w-0 flex-1 sm:flex-none ${isSticky ? "" : "lg:hidden"}`}
+          >
               <Image
                 src={"/assets/FRN-Logo-scaled.webp"}
                 alt="Farin Fusion"
                 width={140}
                 height={48}
-                className="h-12 w-40 sm:w-auto object-contain"
+                className="h-auto w-full max-w-52 sm:h-12 sm:w-auto sm:max-w-none object-contain"
                 priority
               />
-            </Link>
-          )}
+          </Link>
 
           {/* CENTER */}
           <div className="hidden xl:flex flex-1 min-w-0 mx-4">
@@ -239,24 +240,25 @@ const NavbarMenu: React.FC = () => {
               </div>
             )}
 
-            {isSticky ? (
-              <div className="flex items-center gap-1">
+            <div
+              className={`items-center sm:gap-1 ${isSticky ? "flex" : "flex lg:hidden"}`}
+            >
                 <button
                   onClick={() => router.push("/wishlist")}
-                  className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+                  className="cursor-pointer relative hidden lg:flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
                 >
                   <Heart className="h-5 w-5" />
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                     {wishCount}
                   </span>
                 </button>
 
                 <button
                   onClick={() => router.push("/cart")}
-                  className="cursor-pointer relative flex h-9 w-9 items-center justify-center text-white hover:text-[#c9a84c]"
+                  className="cursor-pointer relative hidden lg:flex h-9 w-9 items-center justify-center text-white hover:text-[#e1c55c]"
                 >
                   <ShoppingCart className="h-5 w-5" />
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#c9a84c] text-[9px] font-bold text-black">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#e1c55c] text-[9px] font-bold text-black">
                     {cartCount}
                   </span>
                 </button>
@@ -269,7 +271,7 @@ const NavbarMenu: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={openLogin}
-                        className="px-2 text-white hover:text-[#c9a84c] hover:bg-transparent"
+                        className="px-2 text-white hover:text-[#e1c55c] hover:bg-transparent"
                       >
                         Login
                       </Button>
@@ -279,16 +281,20 @@ const NavbarMenu: React.FC = () => {
                       <Button
                         variant="ghost"
                         onClick={openSignup}
-                        className="px-2 text-white hover:text-[#c9a84c] hover:bg-transparent"
+                        className="px-2 text-white hover:text-[#e1c55c] hover:bg-transparent"
                       >
                         Register
                       </Button>
                     </div>
                   </div>
                 )}
-              </div>
-            ) : (
-              <button onClick={handleSpecialBeautyDeal} className="text-white">
+            </div>
+
+            {!isSticky && (
+              <button
+                onClick={handleSpecialBeautyDeal}
+                className="hidden lg:block text-white"
+              >
                 <div className="hover:cursor-pointer flex items-center gap-2.5 px-6 py-2 rounded-full fusion-offer">
                   <Gift className="w-5 h-5" />
                   <span className="text-[13px] font-bold">
@@ -306,6 +312,18 @@ const NavbarMenu: React.FC = () => {
             {/* Scrollable category list */}
             <div className="flex-1 min-h-0 overflow-y-auto p-4">
               <h2 className="text-lg font-semibold mb-4">Menu</h2>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSpecialBeautyDeal();
+                }}
+                className="mb-3 flex w-full items-center gap-2 rounded-md bg-[#1e2a38] px-3 py-2.5 text-sm font-semibold text-amber-400"
+              >
+                <Gift className="h-4 w-4" />
+                Best Selling Products
+              </button>
 
               <ul className="flex flex-col gap-2">
                 {categories.map((category) => (

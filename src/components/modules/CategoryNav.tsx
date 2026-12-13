@@ -76,7 +76,7 @@ export const CategoryNav: React.FC<CategoryNavProps> = ({
   const visibleCategories = categories.slice(0, visibleCount);
   const hiddenCategories = categories.slice(visibleCount);
 
-  const linkClass = `text-gray-100 whitespace-nowrap capitalize hover:text-[#c9a84c] transition-colors ${
+  const linkClass = `text-gray-100 whitespace-nowrap capitalize hover:text-[#e1c55c] transition-colors ${
     isSticky ? "text-[12px]" : "text-[14px]"
   }`;
 

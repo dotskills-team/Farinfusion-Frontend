@@ -220,11 +220,11 @@ export function ReviewsCarousel() {
   const currentReviews = pages[currentPage] || [];
 
   return (
-    <section className="py-16">
+    <section className="py-6 sm:py-10">
       <div className="max-w-352 px-5 container mx-auto">
 
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-5xl font-bold">
+          <h2 className="text-2xl sm:text-3xl font-bold uppercase heading-animate">
             HEAR FROM OUR CUSTOMERS
           </h2>
 
