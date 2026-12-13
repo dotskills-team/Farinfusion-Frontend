@@ -173,7 +173,7 @@ export function PartialUpdateOrderModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] gap-0 p-0 overflow-hidden rounded-xl border-gray-200/80 dark:border-gray-700/60">
-        <div className="h-1 w-full bg-linear-to-r from-blue-500 via-cyan-500 to-teal-500" />
+        <div className="h-1 w-full bg-linear-to-r from-amber-400 via-amber-500 to-gray-800" />
 
         <div className="flex items-center gap-3 border-b border-gray-100 px-6 py-4 dark:border-gray-800">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-900/20">
@@ -525,7 +525,7 @@ export function PartialUpdateOrderModal({
               isSubmitting ||
               (removeItems.length === 0 && addItems.length === 0)
             }
-            className="hover:cursor-pointer rounded-lg gap-2 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-600"
+            className="hover:cursor-pointer rounded-lg gap-2 bg-gray-800 hover:bg-gray-900 dark:bg-gray-700 dark:hover:bg-gray-600"
           >
             {isSubmitting ? (
               <>

@@ -58,15 +58,15 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
 
   return (
     <Sidebar {...props}>
-      <SidebarHeader className="ml-5">
+      <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
         <Link href="/" onClick={handleLinkClick}>
           <Image
-            src={"/assets/Farin-Fusion-Logo.jpeg"}
+            src={"/assets/FRN-Logo-scaled.webp"}
             alt="Farin Fusion Logo"
-            width={500}
-            height={500}
+            width={1600}
+            height={300}
             quality={90}
-            className="w-full h-16 rounded-md"
+            className="h-auto w-full"
             priority
           />
         </Link>
@@ -75,7 +75,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent>
         <ScrollArea className="max-h-[90vh] pr-2">
           <SidebarGroup>
-            <SidebarGroupLabel className="text-amber-700 dark:text-amber-400 font-semibold">
+            <SidebarGroupLabel className="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-400">
               {userRole === "ADMIN" ? "Admin Panel" : `${userRole} Access`}
             </SidebarGroupLabel>
 
@@ -86,14 +86,14 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                   return (
                     <SidebarMenuItem
                       key={idx}
-                      className="transition-all duration-200"
+                      className="py-px"
                     >
                       <SidebarMenuButton
                         asChild
-                        className={`hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-colors ${
+                        className={`h-9 rounded-lg px-3 transition-all duration-200 [&>svg]:transition-transform hover:[&>svg]:scale-110 ${
                           isActive
-                            ? "bg-amber-100 dark:bg-amber-900/30 text-amber-900 dark:text-amber-100 font-semibold"
-                            : "text-muted-foreground hover:text-foreground"
+                            ? "bg-linear-to-r from-amber-400 to-amber-500 font-semibold text-gray-800 shadow-md shadow-black/25 hover:text-gray-800 active:text-gray-800"
+                            : "text-sidebar-foreground hover:translate-x-0.5 [&>svg]:text-amber-400"
                         }`}
                       >
                         {item.href === "#logout" ? (

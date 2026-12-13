@@ -336,7 +336,7 @@ export default function POSManagement() {
         {/* Header */}
         <div className="p-4 md:p-6 shrink-0">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
+            <h1 className="dash-title text-xl md:text-3xl font-bold text-gray-900 dark:text-gray-100">
               POS System
             </h1>
 
@@ -350,7 +350,7 @@ export default function POSManagement() {
               <ShoppingCart className="h-4 w-4" />
               <span className="hidden sm:inline text-sm font-medium">Cart</span>
               {totalCartItems > 0 && (
-                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white">
+                <span className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full bg-gray-800 text-[10px] font-bold text-white">
                   {totalCartItems > 99 ? "99+" : totalCartItems}
                 </span>
               )}
@@ -443,7 +443,7 @@ export default function POSManagement() {
             {isLoadingProducts ? (
               <div className="flex items-center justify-center h-64">
                 <div className="text-center">
-                  <div className="w-10 h-10 rounded-full border-4 border-blue-200 border-t-blue-600 animate-spin mx-auto mb-3" />
+                  <div className="w-10 h-10 rounded-full border-4 border-amber-200 border-t-amber-600 animate-spin mx-auto mb-3" />
                   <p className="text-sm text-gray-500 dark:text-gray-400">
                     Loading products...
                   </p>
@@ -461,7 +461,7 @@ export default function POSManagement() {
                       setSearchTerm("");
                       setCategory("");
                     }}
-                    className="text-xs text-blue-600 hover:underline dark:text-blue-400"
+                    className="text-xs text-amber-700 hover:underline dark:text-blue-400"
                   >
                     Clear filters
                   </button>

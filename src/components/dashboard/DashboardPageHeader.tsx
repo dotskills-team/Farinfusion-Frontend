@@ -23,8 +23,8 @@ const DashboardPageHeader: React.FC<PageHeaderProps> = ({
         {/* Title and Subtitle */}
         <div className="space-y-2 flex-1">
           {/* Title with gradient accent */}
-          <div className="flex items-end gap-3">
-            <div className="h-1 w-1.5 rounded-full bg-linear-to-r from-amber-500 to-orange-500" />
+          <div className="flex items-center gap-3">
+            <div className="h-8 w-1.5 rounded-full bg-linear-to-b from-amber-400 to-gray-800" />
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
               {title}
             </h1>
@@ -42,7 +42,7 @@ const DashboardPageHeader: React.FC<PageHeaderProps> = ({
         {actionLabel && onAction && (
           <Button
             onClick={onAction}
-            className="hover:cursor-pointer shrink-0 gap-2 bg-linear-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
+            className="hover:cursor-pointer shrink-0 gap-2 rounded-xl bg-linear-to-r from-amber-400 to-amber-500 font-semibold text-gray-800 shadow-lg shadow-amber-500/30 hover:from-amber-500 hover:to-amber-600 hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" />
             {actionLabel}

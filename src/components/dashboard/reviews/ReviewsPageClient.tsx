@@ -156,7 +156,7 @@ export function ReviewsPageClient() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+        <h1 className="dash-title text-3xl font-bold text-gray-900 dark:text-white">
           Review Management
         </h1>
         <Button

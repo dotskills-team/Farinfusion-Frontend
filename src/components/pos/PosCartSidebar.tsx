@@ -218,7 +218,7 @@ export function POSCartSidebar({
   }, [customerData.phone]);
 
   const fieldCls =
-    "text-sm rounded-lg border-gray-200 bg-gray-50/50 dark:border-gray-700 dark:bg-gray-800/50 focus:border-blue-400 dark:focus:border-blue-500 transition-colors";
+    "text-sm rounded-lg border-gray-200 bg-gray-50/50 dark:border-gray-700 dark:bg-gray-800/50 focus:border-amber-500 dark:focus:border-amber-500 transition-colors";
 
   return (
     <div className="flex h-full w-full flex-col bg-white dark:bg-gray-900 overflow-hidden">
@@ -226,7 +226,7 @@ export function POSCartSidebar({
       <div className="shrink-0 border-b border-gray-200 dark:border-gray-700 px-4 py-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingCart className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <ShoppingCart className="h-4 w-4 text-amber-700 dark:text-amber-400" />
             <h2 className="text-base font-bold text-gray-900 dark:text-gray-50">
               Order
               {items.length > 0 && (
@@ -363,7 +363,7 @@ export function POSCartSidebar({
           )}
           <div className="flex justify-between border-t border-gray-200 dark:border-gray-700 pt-1.5 text-sm font-bold">
             <span className="text-gray-900 dark:text-gray-50">Total</span>
-            <span className="text-blue-600 dark:text-blue-400 tabular-nums">
+            <span className="text-amber-700 dark:text-amber-400 tabular-nums">
               ৳{totalAmount.toFixed(2)}
             </span>
           </div>
@@ -435,7 +435,7 @@ export function POSCartSidebar({
                     className={cn(
                       "flex-1 rounded-lg py-2 px-3 text-xs font-semibold transition-all duration-200",
                       orderType === type
-                        ? "bg-blue-600 text-white shadow-sm dark:bg-blue-700"
+                        ? "bg-gray-800 text-white shadow-sm dark:bg-gray-700"
                         : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
                       isModerator && "cursor-not-allowed opacity-80",
                     )}
@@ -529,7 +529,7 @@ export function POSCartSidebar({
               "w-full rounded-lg border p-2.5 text-xs leading-relaxed resize-none",
               "border-gray-200 bg-gray-50/50 text-gray-700",
               "dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300",
-              "focus:border-blue-400 dark:focus:border-blue-500 focus:outline-none transition-colors",
+              "focus:border-amber-500 dark:focus:border-amber-500 focus:outline-none transition-colors",
             )}
             rows={3}
           />

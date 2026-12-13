@@ -179,14 +179,14 @@ const DELIVERY_STATUSES = [
   {
     value: "COURIERASSIGNED",
     label: "Courier Assigned",
-    dot: "bg-violet-500",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
+    dot: "bg-sky-500",
+    chip: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-800",
   },
   {
     value: "IN_TRANSIT",
     label: "In Transit",
-    dot: "bg-blue-500",
-    chip: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800",
+    dot: "bg-violet-500",
+    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
   },
   {
     value: "PICKED_UP",
@@ -203,8 +203,8 @@ const DELIVERY_STATUSES = [
   {
     value: "PARTIAL",
     label: "Partial Delivered",
-    dot: "bg-violet-500",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
+    dot: "bg-pink-500",
+    chip: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-900/20 dark:text-pink-400 dark:border-pink-800",
   },
   {
     value: "CANCELLED",
@@ -558,7 +558,7 @@ export default function MyOrders() {
       {/* ── Header ── */}
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
+          <h1 className="dash-title text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
             My Orders
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -952,7 +952,7 @@ export default function MyOrders() {
           className={cn(
             "px-4 py-2 text-sm font-semibold rounded-md transition",
             activeTab === "scheduled"
-              ? "bg-blue-500 text-white"
+              ? "bg-gray-800 text-white"
               : "text-gray-500 hover:text-gray-900 dark:hover:text-white",
           )}
         >

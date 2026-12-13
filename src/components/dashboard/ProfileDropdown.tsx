@@ -44,14 +44,21 @@ export function ProfileDropdown() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          className="p-0 rounded-full h-10 w-10 flex items-center justify-center"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-0 p-0 ring-2 ring-amber-500 ring-offset-2 transition-shadow hover:shadow-md"
         >
           <ProfileAvatar />
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-56" align="end">
-        <DropdownMenuLabel>My Account</DropdownMenuLabel>
+      <DropdownMenuContent className="w-60 rounded-xl p-1.5 shadow-xl" align="end">
+        <DropdownMenuLabel className="mb-1 rounded-lg bg-linear-to-br from-gray-800 to-gray-900 px-3 py-2.5">
+          <p className="truncate text-sm font-semibold text-white">
+            {data?.data?.name ?? "My Account"}
+          </p>
+          <p className="truncate text-xs font-normal text-amber-300">
+            {data?.data?.email}
+          </p>
+        </DropdownMenuLabel>
         <DropdownMenuGroup>
           {/*<DropdownMenuItem asChild>*/}
           {/*  <Link href={`${((data?.data?.role === "ADMIN") || ( data?.data?.role === "MANAGER") || ( data?.data?.role === "MODERATOR")) ? "/staff/dashboard/profile" : "/customer/dashboard/my-orders"}`}>*/}

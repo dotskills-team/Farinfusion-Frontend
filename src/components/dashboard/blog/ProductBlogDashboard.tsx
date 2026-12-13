@@ -78,7 +78,7 @@ export function ProductBlogDashboard() {
         {/* ── Page Header ── */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
+            <h1 className="dash-title text-2xl font-bold text-gray-900 dark:text-white tracking-tight">
               Product Blogs
             </h1>
             <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
