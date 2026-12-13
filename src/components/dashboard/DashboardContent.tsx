@@ -46,8 +46,8 @@ export const DashboardContent = ({
       <AppSidebar />
 
       <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4 justify-between sticky top-0 bg-background z-10">
-          <SidebarTrigger className="-ml-1" />
+        <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b bg-white/75 px-4 shadow-sm shadow-gray-800/5 backdrop-blur-md after:pointer-events-none after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-linear-to-r after:from-transparent after:via-amber-500 after:to-transparent">
+          <SidebarTrigger className="-ml-1 size-9 rounded-lg border bg-white text-gray-800 shadow-xs" />
 
           <div className="flex items-center gap-2">
             <ScheduleCalendar />

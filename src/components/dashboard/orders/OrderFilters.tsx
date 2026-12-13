@@ -98,8 +98,8 @@ const ORDER_STATUSES: {
   {
     value: "COMPLETED",
     label: "Completed",
-    dot: "bg-violet-500",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
+    dot: "bg-teal-500",
+    chip: "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-900/20 dark:text-teal-400 dark:border-teal-800",
   },
   {
     value: "CANCELLED",
@@ -144,14 +144,14 @@ const DELIVERY_STATUSES = [
   {
     value: "COURIERASSIGNED",
     label: "Courier Assigned",
-    dot: "bg-violet-500",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
+    dot: "bg-sky-500",
+    chip: "bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-900/20 dark:text-sky-400 dark:border-sky-800",
   },
   {
     value: "IN_TRANSIT",
     label: "In Transit",
-    dot: "bg-blue-500",
-    chip: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800",
+    dot: "bg-violet-500",
+    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
   },
 
   {
@@ -169,8 +169,8 @@ const DELIVERY_STATUSES = [
   {
     value: "PARTIAL",
     label: "Partial Delivered",
-    dot: "bg-violet-500",
-    chip: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
+    dot: "bg-pink-500",
+    chip: "bg-pink-50 text-pink-700 border-pink-200 dark:bg-pink-900/20 dark:text-pink-400 dark:border-pink-800",
   },
   {
     value: "CANCELLED",
@@ -189,11 +189,11 @@ const DELIVERY_STATUSES = [
 const DATE_TYPES: { value: DateType; label: string; dot: string }[] = [
   { value: "created", label: "Order", dot: "bg-slate-400" },
   { value: "confirmed", label: "Confirmed At", dot: "bg-emerald-500" },
-  { value: "courierAssigned", label: "Courier Assigned", dot: "bg-violet-500" },
+  { value: "courierAssigned", label: "Courier Assigned", dot: "bg-sky-500" },
   { value: "waitingForStock", label: "Waiting For Stock", dot: "bg-red-500" },
   { value: "pickedUp", label: "Picked Up", dot: "bg-cyan-500" },
   { value: "delivered", label: "Delivered At", dot: "bg-blue-500" },
-  { value: "partial", label: "Partial Delivered", dot: "bg-orange-500" },
+  { value: "partial", label: "Partial Delivered", dot: "bg-pink-500" },
   { value: "cancelled", label: "Cancelled At", dot: "bg-red-500" },
   { value: "hold", label: "On Hold At", dot: "bg-amber-500" },
   { value: "noResponse", label: "No Response At", dot: "bg-rose-500" },

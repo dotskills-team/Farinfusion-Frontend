@@ -128,7 +128,7 @@ export function TopProductsTable({
 
   if (!topProducts || topProducts.length === 0) {
     return (
-      <div className="rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
+      <div className="dash-card rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
         <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800 flex items-center justify-between">
           <div>
             <p className="text-sm font-bold text-gray-900 dark:text-gray-50">
@@ -188,7 +188,7 @@ export function TopProductsTable({
   ];
 
   return (
-    <div className="rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
+    <div className="dash-card rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
       {/* Header */}
       <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800">
         <div className="flex items-start justify-between gap-3">

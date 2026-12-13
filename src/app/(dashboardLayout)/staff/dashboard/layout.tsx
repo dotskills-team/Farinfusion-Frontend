@@ -15,7 +15,7 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
+    <SidebarProvider className="dashboard">
       <GlobalScanner />
       <DashboardContent>
         {children}

@@ -1347,7 +1347,7 @@ export default function OrdersManagement() {
       {/* Header */}
       <div className="flex flex-col-reverse md:flex-row items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
+          <h1 className="dash-title text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
             Orders
           </h1>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
@@ -1410,7 +1410,7 @@ export default function OrdersManagement() {
                       ? tab.value === "no-response"
                         ? "bg-rose-500 text-white"
                         : tab.value === "scheduled"
-                          ? "bg-blue-500 text-white"
+                          ? "bg-gray-800 text-white"
                           : "bg-amber-500 text-white"
                       : "text-gray-500 hover:text-gray-900 dark:hover:text-white",
                   )}

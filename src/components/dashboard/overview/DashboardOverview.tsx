@@ -55,7 +55,6 @@ import {
   ChevronDown,
   RotateCcw,
   X,
-  ArrowUpRight,
   Truck,
   User,
   Wallet,
@@ -80,6 +79,8 @@ import {
 import { TopProductsTable } from "./TopProductsTable";
 import { ConfirmedProductsTable } from "./ConfirmedProductsTable";
 import { RecentOrdersTable } from "./RecentOrdersTable";
+import { StatCard } from "./StatCard";
+import { STATUS_TONE } from "@/lib/dashboard-theme";
 
 const PRESETS = [
   {
@@ -117,13 +118,13 @@ const PRESETS = [
 
 const ORDER_STATUS_OPTIONS = [
   { value: "ALL", label: "All Statuses" },
-  { value: "PENDING", label: "Pending", dot: "bg-amber-500" },
-  { value: "CONFIRMED", label: "Confirmed", dot: "bg-emerald-500" },
-  { value: "COURIERASSIGNED", label: "Courier Assigned", dot: "bg-blue-500" },
-  { value: "NO_RESPONSE", label: "No Response", dot: "bg-rose-500" },
-  { value: "COMPLETED", label: "Completed", dot: "bg-violet-500" },
-  { value: "CANCELLED", label: "Cancelled", dot: "bg-red-500" },
-  { value: "IN_TRANSIT", label: "In Transit", dot: "bg-purple-500 " },
+  { value: "PENDING", label: "Pending", dot: STATUS_TONE.PENDING.dot },
+  { value: "CONFIRMED", label: "Confirmed", dot: STATUS_TONE.CONFIRMED.dot },
+  { value: "COURIERASSIGNED", label: "Courier Assigned", dot: STATUS_TONE.COURIERASSIGNED.dot },
+  { value: "NO_RESPONSE", label: "No Response", dot: STATUS_TONE.NO_RESPONSE.dot },
+  { value: "COMPLETED", label: "Completed", dot: STATUS_TONE.COMPLETED.dot },
+  { value: "CANCELLED", label: "Cancelled", dot: STATUS_TONE.CANCELLED.dot },
+  { value: "IN_TRANSIT", label: "In Transit", dot: STATUS_TONE.IN_TRANSIT.dot },
 ];
 
 function formatDateLabel(from?: Date, to?: Date) {
@@ -141,73 +142,9 @@ function getPresetLabel(from?: Date, to?: Date) {
   return null;
 }
 
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  accent,
-  sub,
-  trend,
-}: {
-  label: string;
-  value: string | number;
-  icon: React.ElementType;
-  accent: string;
-  sub?: string;
-  trend?: string;
-}) {
-  return (
-    <div className="group relative overflow-hidden rounded-2xl border border-gray-200/70 bg-white px-5 py-4 transition-all duration-200 hover:border-amber-200 hover:shadow-md dark:border-gray-700/60 dark:bg-gray-900 dark:hover:border-amber-900/40">
-      <div className="pointer-events-none absolute inset-0 rounded-2xl bg-amber-50/0 transition-all duration-300 group-hover:bg-amber-50/30 dark:group-hover:bg-amber-900/5" />
-      <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-            {label}
-          </p>
-          <p className="mt-1 text-2xl font-bold tabular-nums leading-tight text-gray-900 dark:text-gray-50">
-            {value}
-          </p>
-          {sub && (
-            <p className="mt-0.5 text-xs text-gray-400 dark:text-gray-500">
-              {sub}
-            </p>
-          )}
-          {trend && (
-            <p className="mt-1 flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-              <ArrowUpRight className="h-3 w-3" />
-              {trend}
-            </p>
-          )}
-        </div>
-        <div
-          className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
-            accent,
-          )}
-        >
-          <Icon className="h-5 w-5" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const STATUS_BADGE: Record<string, string> = {
-  PENDING:
-    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800",
-  CONFIRMED:
-    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800",
-  COURIERASSIGNED:
-    "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-800",
-  NO_RESPONSE:
-    "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-400 dark:border-rose-800",
-  COMPLETED:
-    "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-900/20 dark:text-violet-400 dark:border-violet-800",
-  CANCELLED:
-    "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800",
-  IN_TRANSIT:
-    "bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800",
-};
+const STATUS_BADGE: Record<string, string> = Object.fromEntries(
+  Object.entries(STATUS_TONE).map(([key, tone]) => [key, tone.badge]),
+);
 
 function Skeleton({ className }: { className?: string }) {
   return (
@@ -382,36 +319,36 @@ export default function DashboardOverview() {
 
   const orderStatsChartData = data
     ? [
-        { name: "Pending", value: data?.orderStats?.PENDING, fill: "#f59e0b" },
+        { name: "Pending", value: data?.orderStats?.PENDING, fill: STATUS_TONE.PENDING.hex },
         {
           name: "Confirmed",
           value: data?.orderStats?.CONFIRMED,
-          fill: "#10b981",
+          fill: STATUS_TONE.CONFIRMED.hex,
         },
         {
           name: "Completed",
           value: data?.orderStats?.COMPLETED,
-          fill: "#8f71d3",
+          fill: STATUS_TONE.COMPLETED.hex,
         },
         {
           name: "Courier Assigned",
           value: data?.orderStats?.COURIER_ASSIGNED || 0,
-          fill: "#3b82f6",
+          fill: STATUS_TONE.COURIERASSIGNED.hex,
         },
         {
           name: "No Response",
           value: data?.orderStats?.NO_RESPONSE || 0,
-          fill: "#e11d48",
+          fill: STATUS_TONE.NO_RESPONSE.hex,
         },
         {
           name: "Cancelled",
           value: data?.orderStats?.CANCELLED,
-          fill: "#ef4444",
+          fill: STATUS_TONE.CANCELLED.hex,
         },
         {
           name: "In Transit",
           value: data?.orderStats?.IN_TRANSIT,
-          fill: "#580f9c",
+          fill: STATUS_TONE.IN_TRANSIT.hex,
         },
       ]
     : [];
@@ -424,64 +361,48 @@ export default function DashboardOverview() {
         key: "PENDING",
         label: "Pending",
         icon: Clock,
-        cls: "border-amber-200 bg-amber-50/60 dark:border-amber-900/30 dark:bg-amber-900/10",
-        val: "text-amber-700 dark:text-amber-400",
         count: data.orderStats?.PENDING ?? 0,
       },
       {
         key: "CONFIRMED",
         label: "Confirmed",
         icon: CheckCircle2,
-        cls: "border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/30 dark:bg-emerald-900/10",
-        val: "text-emerald-700 dark:text-emerald-400",
         count: data.orderStats?.CONFIRMED ?? 0,
       },
       {
         key: "COMPLETED",
         label: "Completed",
         icon: CheckCircle2,
-        cls: "border-violet-200 bg-violet-50/60 dark:border-violet-900/30 dark:bg-violet-900/10",
-        val: "text-violet-700 dark:text-violet-400",
         count: data.orderStats?.COMPLETED ?? 0,
       },
       {
         key: "SENT_TO_COURIER",
         label: "Sent to Courier",
         icon: Send,
-        cls: "border-indigo-200 bg-indigo-50/60 dark:border-indigo-900/30 dark:bg-indigo-900/10",
-        val: "text-indigo-700 dark:text-indigo-400",
         count: data.totalSentToCourier ?? 0,
       },
       {
         key: "COURIERASSIGNED",
         label: "Courier Assigned",
         icon: Truck,
-        cls: "border-blue-200 bg-blue-50/60 dark:border-blue-900/30 dark:bg-blue-900/10",
-        val: "text-blue-700 dark:text-blue-400",
         count: data.orderStats?.COURIER_ASSIGNED ?? 0,
       },
       {
         key: "NO_RESPONSE",
         label: "No Response",
         icon: PhoneMissed,
-        cls: "border-rose-200 bg-rose-50/60 dark:border-rose-900/30 dark:bg-rose-900/10",
-        val: "text-rose-700 dark:text-rose-400",
         count: data.orderStats?.NO_RESPONSE ?? 0,
       },
       {
         key: "CANCELLED",
         label: "Cancelled",
         icon: XCircle,
-        cls: "border-red-200 bg-red-50/60 dark:border-red-900/30 dark:bg-red-900/10",
-        val: "text-red-700 dark:text-red-400",
         count: data.orderStats?.CANCELLED ?? 0,
       },
       {
         key: "IN_TRANSIT",
         label: "In Transit",
         icon: XCircle,
-        cls: "border-purple-200 bg-purple-50 dark:border-purple-900/30 dark:bg-purple-900/10",
-        val: "text-purple-700 dark:text-purple-400",
         count: data.orderStats?.IN_TRANSIT ?? 0,
       },
     ];
@@ -547,37 +468,42 @@ export default function DashboardOverview() {
   return (
     <div className="min-h-screen space-y-6 bg-background p-4 md:p-8">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/20">
-              <TrendingUp className="h-4 w-4 text-amber-600 dark:text-amber-400" />
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
+      <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-gray-700 via-gray-800 to-gray-900 p-6 shadow-lg md:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-amber-400/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-sky-500/15 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-linear-to-r from-amber-600 via-amber-300 to-amber-600" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+              {format(new Date(), "EEEE, MMMM d, yyyy")}
+            </p>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-white md:text-3xl">
               {roleLabel}
             </h1>
+            <p className="mt-1.5 text-sm text-gray-300">
+              {isAdmin
+                ? "Real-time overview of orders, revenue, staff performance and product metrics"
+                : isStaff
+                  ? "Your assigned orders, revenue, and delivery tracking"
+                  : "Your order history and spending summary"}
+            </p>
           </div>
-          <p className="mt-1.5 text-sm text-gray-500 dark:text-gray-400">
-            {isAdmin
-              ? "Real-time overview of orders, revenue, staff performance and product metrics"
-              : isStaff
-                ? "Your assigned orders, revenue, and delivery tracking"
-                : "Your order history and spending summary"}
-          </p>
-        </div>
-        <div className="flex gap-2 items-center">
-          <span className="text-lg text-gray-800 font-semibold">Welcome</span>
-          <div className="hidden sm:flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 dark:border-amber-900/40 dark:bg-amber-900/20">
-            <User className="h-3.5 w-3.5 text-amber-500" />
-            <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-              {me?.data?.name ?? "Welcome"}
-            </span>
+          <div className="flex shrink-0 items-center gap-3 self-start rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 backdrop-blur-sm sm:self-auto">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-linear-to-br from-amber-300 to-amber-500">
+              <User className="h-4 w-4 text-gray-900" />
+            </div>
+            <div>
+              <p className="text-[11px] text-gray-300">Welcome</p>
+              <p className="text-sm font-semibold text-white">
+                {me?.data?.name ?? "Welcome"}
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="rounded-2xl border border-gray-200/80 bg-white p-4 dark:border-gray-700/60 dark:bg-gray-900 space-y-3">
+      <div className="dash-card rounded-2xl border border-gray-200/80 bg-white p-4 dark:border-gray-700/60 dark:bg-gray-900 space-y-3">
         <div className="flex flex-wrap gap-3 items-center">
           <Select
             value={orderStatus || "ALL"}
@@ -800,34 +726,34 @@ export default function DashboardOverview() {
                       label="Total Orders"
                       value={data.totalOrders}
                       icon={ShoppingBag}
-                      accent="bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400"
+                      tone="gold"
                     />
                     <StatCard
                     label="Sent to Courier"
                     value={data.totalSentToCourier ?? 0}
                     icon={Send}
-                    accent="bg-indigo-50 text-indigo-600 dark:bg-indigo-900/20 dark:text-indigo-400"
+                    tone="navy"
                     sub={dateChipLabel ?? "This month"}
                   />
                     <StatCard
                       label="Courier Assigned"
                       value={data.orderStats?.COURIER_ASSIGNED || 0}
                       icon={Truck}
-                      accent="bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                      tone="sky"
                       sub="waiting pickup"
                     />
                     <StatCard
                       label="No Response"
                       value={data.orderStats?.NO_RESPONSE || 0}
                       icon={PhoneMissed}
-                      accent="bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400"
+                      tone="rose"
                       sub="customer unreachable"
                     />
                     <StatCard
                       label="Total Revenue"
                       value={`৳${data.totalRevenue}`}
                       icon={TrendingUp}
-                      accent="bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
+                      tone="emerald"
                       sub="All confirmed payments"
                     />
                   </>
@@ -838,7 +764,7 @@ export default function DashboardOverview() {
                     label="Total Staffs"
                     value={data.totalUsers}
                     icon={Users}
-                    accent="bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                    tone="violet"
                   />
                 )}
                 {isAdmin && (
@@ -847,24 +773,22 @@ export default function DashboardOverview() {
                       label="Total Buying Price"
                       value={`৳${(data as any).totalCost ?? 0}`}
                       icon={Package}
-                      accent="bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400"
+                      tone="red"
                       sub="Total buying cost"
                     />
                     <StatCard
                       label="Staff Salary"
                       value={`৳${users?.meta?.totalSalary ?? 0}`}
                       icon={Users}
-                      accent="bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
+                      tone="teal"
                       sub="Total salary paid"
                     />
                     <StatCard
                       label="Net Profit"
                       value={`৳${(data as any).netProfit.toFixed(0) ?? 0}`}
                       icon={TrendingUp}
-                      accent={
-                        ((data as any).netProfit ?? 0) >= 0
-                          ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400"
-                          : "bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400"
+                      tone={
+                        ((data as any).netProfit ?? 0) >= 0 ? "emerald" : "red"
                       }
                       sub={
                         ((data as any).netProfit ?? 0) >= 0 ? "Profit" : "Loss"
@@ -877,7 +801,7 @@ export default function DashboardOverview() {
                     label="Products"
                     value={data.totalProducts}
                     icon={Package}
-                    accent="bg-violet-50 text-violet-600 dark:bg-violet-900/20 dark:text-violet-400"
+                    tone="violet"
                   />
                 )}
               </div>
@@ -902,7 +826,7 @@ export default function DashboardOverview() {
             >
               <div
                 className={cn(
-                  "rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900",
+                  "dash-card rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900",
                   isAdmin || isManager ? "xl:col-span-2" : "",
                 )}
               >
@@ -929,6 +853,8 @@ export default function DashboardOverview() {
                         innerRadius={55}
                         outerRadius={85}
                         paddingAngle={3}
+                        cornerRadius={6}
+                        stroke="none"
                       >
                         {orderStatsChartData.map((entry, index) => (
                           <Cell key={index} fill={entry.fill} />
@@ -953,7 +879,7 @@ export default function DashboardOverview() {
               </div>
 
               {(isAdmin || isManager) && staffBarData.length > 0 ? (
-                <div className="rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900 xl:col-span-3">
+                <div className="dash-card rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900 xl:col-span-3">
                   <p className="mb-1 text-sm font-bold text-gray-900 dark:text-gray-50">
                     Staff Performance
                   </p>
@@ -965,6 +891,12 @@ export default function DashboardOverview() {
                       data={staffBarData}
                       margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
                     >
+                      <defs>
+                        <linearGradient id="revenueBar" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#e1c55c" />
+                          <stop offset="100%" stopColor="#a8862a" />
+                        </linearGradient>
+                      </defs>
                       <XAxis
                         dataKey="name"
                         tick={{ fontSize: 11, fill: "#9ca3af" }}
@@ -977,18 +909,21 @@ export default function DashboardOverview() {
                         tickLine={false}
                         tickFormatter={(v) => `৳${(v / 1000).toFixed(0)}k`}
                       />
-                      <Tooltip content={<ChartTooltip />} />
+                      <Tooltip
+                        content={<ChartTooltip />}
+                        cursor={{ fill: "rgb(201 166 58 / 8%)" }}
+                      />
                       <Bar
                         dataKey="Revenue"
-                        fill="#f59e0b"
-                        radius={[6, 6, 0, 0]}
+                        fill="url(#revenueBar)"
+                        radius={[8, 8, 0, 0]}
                         maxBarSize={36}
                       />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900">
+                <div className="dash-card rounded-2xl border border-gray-200/80 bg-white p-5 dark:border-gray-700/60 dark:bg-gray-900">
                   <p className="mb-1 text-sm font-bold text-gray-900 dark:text-gray-50">
                     Order Status
                   </p>
@@ -1012,10 +947,13 @@ export default function DashboardOverview() {
                         tickLine={false}
                         allowDecimals={false}
                       />
-                      <Tooltip content={<ChartTooltip />} />
+                      <Tooltip
+                        content={<ChartTooltip />}
+                        cursor={{ fill: "rgb(201 166 58 / 8%)" }}
+                      />
                       <Bar
                         dataKey="value"
-                        radius={[6, 6, 0, 0]}
+                        radius={[8, 8, 0, 0]}
                         maxBarSize={40}
                       >
                         {orderStatsChartData.map((entry, index) => (
@@ -1055,7 +993,7 @@ export default function DashboardOverview() {
 
           {/* Recent Orders */}
           {data.recentOrders && data.recentOrders.length > 0 && (
-            <div className="rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
+            <div className="dash-card rounded-2xl border border-gray-200/80 bg-white dark:border-gray-700/60 dark:bg-gray-900 overflow-hidden">
               <div className="border-b border-gray-100 px-5 py-4 dark:border-gray-800 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-bold text-gray-900 dark:text-gray-50">

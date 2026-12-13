@@ -593,7 +593,7 @@ export default function ProductManagement() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-900/20">
               <Package className="h-4 w-4 text-amber-600 dark:text-amber-400" />
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
+            <h1 className="dash-title text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 md:text-3xl">
               Products
             </h1>
           </div>

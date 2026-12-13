@@ -160,7 +160,7 @@ export function CompleteOrderModal({
             className={cn(
               "group relative overflow-hidden",
               "inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold text-white",
-              "bg-violet-600 hover:bg-violet-700 dark:bg-violet-700 dark:hover:bg-violet-600",
+              "bg-teal-600 hover:bg-teal-700 dark:bg-violet-700 dark:hover:bg-violet-600",
               "transition-all duration-200 active:scale-95",
               "disabled:opacity-50 disabled:cursor-not-allowed",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-1",

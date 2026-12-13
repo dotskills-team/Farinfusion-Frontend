@@ -16,7 +16,7 @@ export function ProductVerificationHeader({
     <div className="mb-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+          <h1 className="dash-title text-3xl font-bold text-gray-900 dark:text-white">
             Product Verification
           </h1>
           <p className="text-gray-600 dark:text-gray-400 mt-1">

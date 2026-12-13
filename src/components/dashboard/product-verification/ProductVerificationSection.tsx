@@ -195,21 +195,21 @@ export default function ProductVerificationSection() {
   };
 
   return (
-    <section className="py-12 sm:py-14">
+    <section className="py-6 sm:py-10">
       <div className="max-w-352 mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-12 sm:mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 dark:text-white mb-4">
+        <div className="text-center mb-6 sm:mb-8">
+          <h2 className="text-2xl sm:text-3xl font-bold uppercase heading-animate mb-2">
             How to Identify Original Products
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto mb-8">
+          <p className="text-sm sm:text-base font-semibold text-[#1e2a38] dark:text-slate-300 max-w-2xl mx-auto mb-4">
             Watch our official guides and learn how to identify genuine products
             before purchasing.
           </p>
 
           {/* CTA Button */}
           <Link href="/product-verification">
-            <Button className="hover:cursor-pointer bg-amber-600 hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-800 text-white px-6 py-2 rounded-lg flex items-center gap-2 mx-auto transition-all duration-300 hover:scale-105">
+            <Button className="hover:cursor-pointer bg-[#1e2a38] text-white hover:bg-[#1e2a38] hover:text-amber-400 px-6 py-2 rounded-lg flex items-center gap-2 mx-auto transition-all duration-300 hover:scale-105">
               View All Guides
               <ArrowRight className="w-4 h-4" />
             </Button>
