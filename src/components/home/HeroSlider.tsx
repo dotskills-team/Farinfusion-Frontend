@@ -11,17 +11,17 @@ import "swiper/css/pagination";
 const slides = [
     {
         id: 1,
-        image: "https://farinfusion.dotskillsbd.com/wp-content/uploads/2022/12/4-scaled.webp",
+        image: "/assets/FarinFusionHero/farin-hero1.webp",
         bg: "bg-purple-500",
     },
     {
         id: 2,
-        image: "https://farinfusion.dotskillsbd.com/wp-content/uploads/2022/12/2-scaled.webp",
+        image: "/assets/FarinFusionHero/farin-hero2.webp",
         bg: "bg-neutral-800",
     },
     {
         id: 3,
-        image: "https://farinfusion.dotskillsbd.com/wp-content/uploads/2022/12/3-scaled.webp",
+        image: "/assets/FarinFusionHero/farin-hero3.webp",
         bg: "bg-slate-700",
     },
 ];

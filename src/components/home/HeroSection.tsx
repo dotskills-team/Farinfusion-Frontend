@@ -18,18 +18,18 @@ export default function HeroSection() {
                     <div className="flex flex-col gap-4">
                         {/* TOP BANNER */}
                         <PromoBanner
-                            image="https://farinfusion.dotskillsbd.com/wp-content/uploads/2026/02/7.webp"
+                            image="/assets/FarinFusionHero/farin-hero1-right-top-1.webp"
                             buttonText="Buy Now"
                         />
 
                         {/* BOTTOM 2 */}
                         <div className="grid grid-cols-2 gap-4">
                             <PromoBanner
-                                image="https://farinfusion.dotskillsbd.com/wp-content/uploads/2026/02/5-scaled.webp"
+                                image="/assets/FarinFusionHero/hero-bottom-right-1.webp"
                                 buttonText="View Details"
                             />
                             <PromoBanner
-                                image="https://farinfusion.dotskillsbd.com/wp-content/uploads/2026/02/6.webp"
+                                image="/assets/FarinFusionHero/hero-bottom-right-2.webp"
                                 buttonText="View Details"
                             />
                         </div>

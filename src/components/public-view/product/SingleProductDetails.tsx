@@ -32,6 +32,7 @@ import { addToCart } from "@/redux/slices/CartSlice";
 import SingleProductSkeleton from "./SingleProductSkeleton";
 import MobileActionBar from "@/components/public-view/common/MobileActionBar";
 import ProductReviews from "@/components/public-view/product/ProductReviews";
+import { useGetProductReviewsQuery } from "@/redux/features/review/review.api";
 import { AnalyticsEvents } from "@/lib/analytics";
 
 const SingleProductDetails = () => {
@@ -57,6 +58,12 @@ const SingleProductDetails = () => {
   );
 
   const product = data?.data;
+
+  // Same cache entry ProductReviews uses, so this costs no extra request.
+  const { currentData: reviewsData, isLoading: reviewsLoading } =
+    useGetProductReviewsQuery(product?._id ?? "", { skip: !product?._id });
+  const reviewCount = reviewsData?.data?.length ?? 0;
+
   const recentProducts = useMemo(() => {
     return [...(allProductsData?.data || [])].sort(
       (a, b) =>
@@ -76,6 +83,11 @@ const SingleProductDetails = () => {
   }, [recentProducts]);
 
   const [qty, setQty] = useState(1);
+
+  // Description / Reviews tabs — description is the default panel.
+  const [activeTab, setActiveTab] = useState<"description" | "reviews">(
+    "description",
+  );
 
   // The mobile buy bar shows only while the main buttons are off screen, and
   // stays out of the way once the footer is reached.
@@ -421,20 +433,66 @@ const SingleProductDetails = () => {
           </div>
         </div>
 
-        {/* description */}
-        <div className="container mx-auto px-5 py-10">
-          <div className="mb-6">
-            <span className="inline-flex items-center px-6 py-2.5 rounded-full bg-amber-500 text-white text-sm font-bold uppercase tracking-wider shadow-md shadow-amber-200 transition-all duration-300 hover:bg-amber-600 hover:shadow-lg hover:shadow-amber-300 cursor-default select-none">
-              Description
-            </span>
-          </div>
+        {/* description / reviews tabs */}
+        <div className="container mx-auto px-5 pt-10">
           <div
-            className="prose max-w-none prose-p:text-gray-700 prose-p:leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: description }}
-          />
+            role="tablist"
+            aria-label="Product information"
+            className="mb-6 flex flex-wrap gap-3"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveTab("description")}
+              aria-selected={activeTab === "description"}
+              role="tab"
+              className={cn(
+                "inline-flex items-center px-6 py-2.5 rounded-full text-sm font-bold uppercase tracking-wider shadow-md transition-all duration-300 cursor-pointer select-none",
+                activeTab === "description"
+                  ? "bg-amber-500 text-white shadow-amber-200 hover:bg-amber-600 hover:shadow-lg hover:shadow-amber-300"
+                  : "bg-amber-50 text-amber-600 shadow-none hover:bg-amber-100",
+              )}
+            >
+              Description
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("reviews")}
+              aria-selected={activeTab === "reviews"}
+              role="tab"
+              className={cn(
+                "inline-flex items-center px-6 py-2.5 rounded-full text-sm font-bold uppercase tracking-wider shadow-md transition-all duration-300 cursor-pointer select-none",
+                activeTab === "reviews"
+                  ? "bg-amber-500 text-white shadow-amber-200 hover:bg-amber-600 hover:shadow-lg hover:shadow-amber-300"
+                  : "bg-amber-50 text-amber-600 shadow-none hover:bg-amber-100",
+              )}
+            >
+              Reviews{reviewCount > 0 ? ` (${reviewCount})` : ""}
+            </button>
+          </div>
         </div>
 
-        {product._id && <ProductReviews key={product._id} productId={product._id} />}
+        {activeTab === "description" ? (
+          <div className="container mx-auto px-5 pb-10">
+            <div
+              role="tabpanel"
+              className="prose max-w-none prose-p:text-gray-700 prose-p:leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: description }}
+            />
+          </div>
+        ) : product._id ? (
+          reviewCount > 0 || reviewsLoading ? (
+            <div role="tabpanel">
+              <ProductReviews key={product._id} productId={product._id} />
+            </div>
+          ) : (
+            <div
+              role="tabpanel"
+              className="container mx-auto px-5 py-8 text-center text-gray-500"
+            >
+              No reviews yet for this product.
+            </div>
+          )
+        ) : null}
 
         {/* RECENT PRODUCTS CAROUSEL */}
         {recentProducts.length > 0 && (
