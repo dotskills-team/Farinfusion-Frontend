@@ -119,7 +119,7 @@ export function StaffEarningsTable({ staffEarnings, dateLabel }: StaffEarningsTa
                 <SortIcon active={sortKey === "totalOrders"} dir={sortDir} />
               </TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-amber-700/60 dark:text-amber-500/60 text-right">
-               Commission Per Product
+               Commission Per Order
               </TableHead>
               <TableHead
                 className="text-[10px] font-bold uppercase tracking-widest text-amber-700/60 dark:text-amber-500/60 text-right pr-5 cursor-pointer select-none"

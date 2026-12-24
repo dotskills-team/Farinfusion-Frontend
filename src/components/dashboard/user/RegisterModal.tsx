@@ -393,7 +393,7 @@ export default function RegisterModal({ refetch }: any) {
                 htmlFor="commissionSalary"
                 className="text-xs font-semibold tracking-widest uppercase"
               >
-                Commission Based Salary{" "}
+                Commission Per Order, ৳{" "}
                 <span className="text-[#96999A] normal-case font-normal">
                   (optional)
                 </span>
@@ -402,7 +402,7 @@ export default function RegisterModal({ refetch }: any) {
                 id="commissionSalary"
                 type="number"
                 min={0}
-                placeholder="e.g. 25"
+                placeholder="e.g. 20"
                 {...registerField("commissionSalary")}
               />
               {errors.commissionSalary && (

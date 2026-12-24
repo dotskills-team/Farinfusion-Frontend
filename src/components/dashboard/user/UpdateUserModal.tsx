@@ -467,13 +467,13 @@ export default function UpdateUserModal({
                         htmlFor="commissionSalary"
                         className="font-semibold text-foreground"
                       >
-                        Per Product Commission (Optional)
+                        Commission Per Order, ৳ (Optional)
                       </Label>
                       <Input
                         id="commissionSalary"
                         type="number"
                         min={0}
-                        placeholder="5%"
+                        placeholder="e.g. 20"
                         className="border-gray-300 dark:border-gray-600 focus:border-amber-500 focus:ring-amber-500"
                         {...registerField("commissionSalary")}
                       />

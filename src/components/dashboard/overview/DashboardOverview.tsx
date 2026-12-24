@@ -76,6 +76,7 @@ import {
   StatusBreakdownGrid,
   StatusBreakdownItem,
 } from "./StatusBreakdownGrid";
+import { ProductMovementTable } from "./ProductMovementTable";
 import { TopProductsTable } from "./TopProductsTable";
 import { ConfirmedProductsTable } from "./ConfirmedProductsTable";
 import { RecentOrdersTable } from "./RecentOrdersTable";
@@ -237,7 +238,6 @@ export default function DashboardOverview() {
   const { data: me } = useGetMeQuery(undefined);
   const userRole = me?.data?.role?.toUpperCase() ?? "CUSTOMER";
   const isAdmin = userRole === "ADMIN";
-  const isModerator = userRole === "MODERATOR";
   const isManager = userRole === "MANAGER";
   const isStaff = ["MANAGER", "MODERATOR", "TELESALES"].includes(userRole);
   const isGeneralStaff = userRole === "GENERALSTAFF";
@@ -269,7 +269,6 @@ export default function DashboardOverview() {
     isError,
   } = useGetDashboardOverviewQuery(queryParams);
   const data: IDashboardOverview | undefined = overviewRes?.data;
-  const commissionSalary = me?.data?.commissionSalary || 20;
   const { data: users } = useGetAllUsersQuery({});
 
   const applyPreset = (preset: (typeof PRESETS)[number]) => {
@@ -413,7 +412,8 @@ export default function DashboardOverview() {
 
   const staffBarData = useMemo(() => {
     if (!(isAdmin || isManager) || !data?.staffPerformance?.length) return [];
-    return [...data.staffPerformance]
+    return data.staffPerformance
+      .filter((s) => s._id && s.revenue > 0)
       .sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
       .slice(0, 8)
       .map((s) => ({
@@ -710,7 +710,6 @@ export default function DashboardOverview() {
             <MyPerformanceSection
               performance={data.myPerformance}
               dateLabel={dateChipLabel}
-              commissionRate={isModerator ? commissionSalary : undefined}
             />
           ) : (
             <>
@@ -730,6 +729,11 @@ export default function DashboardOverview() {
                       value={data.totalOrders}
                       icon={ShoppingBag}
                       tone="gold"
+                      sub={
+                        data.orderStats?.WAITING_FOR_STOCK && !orderStatus
+                          ? `By order date, +${data.orderStats.WAITING_FOR_STOCK} waiting for stock`
+                          : "By order date"
+                      }
                     />
                     <StatCard
                     label="Sent to Courier"
@@ -757,7 +761,7 @@ export default function DashboardOverview() {
                       value={`৳${data.totalRevenue}`}
                       icon={TrendingUp}
                       tone="emerald"
-                      sub="All confirmed payments"
+                      sub="Delivered & partial, by delivery date"
                     />
                   </>
                 )}
@@ -784,7 +788,7 @@ export default function DashboardOverview() {
                       value={`৳${users?.meta?.totalSalary ?? 0}`}
                       icon={Users}
                       tone="teal"
-                      sub="Total salary paid"
+                      sub="Monthly fixed + all-time commission"
                     />
                     <StatCard
                       label="Net Profit"
@@ -978,6 +982,15 @@ export default function DashboardOverview() {
             />
           )}
 
+          {/* ── Units per product by status — ADMIN + MANAGER ── */}
+          {(isAdmin || isManager) && (
+            <ProductMovementTable
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              dateLabel={dateChipLabel}
+            />
+          )}
+
           {/* ── Top Products Table — ADMIN + MANAGER, date-filtered ── */}
           {(isAdmin || isManager) && (
             <TopProductsTable
@@ -990,6 +1003,7 @@ export default function DashboardOverview() {
           {(isAdmin || isManager) && (
             <ConfirmedProductsTable
               confirmedProducts={(data as any).confirmedProducts ?? []}
+              orderCount={(data as any).confirmedProductOrders ?? 0}
               dateLabel={dateChipLabel}
             />
           )}

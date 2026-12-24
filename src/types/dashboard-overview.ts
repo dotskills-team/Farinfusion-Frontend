@@ -6,6 +6,7 @@ export interface IOrderStats {
   CANCELLED: number;
   COURIER_ASSIGNED: number;
   NO_RESPONSE: number;
+  WAITING_FOR_STOCK?: number;
   IN_TRANSIT: number;
 }
 
@@ -27,11 +28,12 @@ export interface IDashboardOverview {
   totalSentToCourier?: number;
   totalUsers?: number;
   staffPerformance?: {
-    _id: string;
+    /** null for orders without a seller */
+    _id: string | null;
     sellerName: string;
-    email: string;
-    phone: string;
-    role: string;
+    email?: string;
+    phone?: string;
+    role?: string;
     profileImage?: string;
 
     totalOrders: number;
@@ -40,6 +42,7 @@ export interface IDashboardOverview {
     completedOrders: number;
     cancelledOrders: number;
     partialOrders: number;
+    waitingOrders: number;
 
     revenue: number;
     totalCommission: number;
@@ -53,6 +56,8 @@ export interface IDashboardOverview {
     cancelledOrders: number;
     partialOrders: number;
     revenue: number;
+    totalCommission: number;
+    commissionPerOrder: number;
   };
   totalProducts?: number;
   totalCost: number;

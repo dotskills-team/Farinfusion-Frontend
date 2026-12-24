@@ -11,14 +11,11 @@ type MyPerformance = NonNullable<IDashboardOverview["myPerformance"]>;
 interface MyPerformanceSectionProps {
   performance: MyPerformance;
   dateLabel?: string | null;
-  /** optional per-order commission rate from the staff member's own profile */
-  commissionRate?: number;
 }
 
 export function MyPerformanceSection({
   performance,
   dateLabel,
-  commissionRate,
 }: MyPerformanceSectionProps) {
   const statusItems: StatusBreakdownItem[] = [
     {
@@ -32,47 +29,50 @@ export function MyPerformanceSection({
       label: "Confirmed",
       icon: CheckCircle2,
       count: performance.confirmedOrders,
+      note: "by confirm date",
     },
     {
       key: "COMPLETED",
       label: "Completed",
       icon: CheckCircle2,
       count: performance.completedOrders,
+      note: "by delivery date",
     },
     {
       key: "PARTIAL",
       label: "Partial",
       icon: Layers,
       count: performance.partialOrders,
+      note: "by delivery date",
     },
     {
       key: "CANCELLED",
       label: "Cancelled",
       icon: XCircle,
       count: performance.cancelledOrders,
+      note: "by cancel date",
     },
   ];
 
-  const estimatedCommission =
-    commissionRate !== undefined ? commissionRate * performance.completedOrders : undefined;
+  // Staff on a fixed salary have no commission to show.
+  const hasCommission = performance.commissionPerOrder > 0;
 
   return (
     <div className="space-y-4">
-      {dateLabel && (
-        <p className="text-xs text-gray-400 dark:text-gray-500">
-          Showing performance for{" "}
-          <span className="font-semibold text-amber-600 dark:text-amber-400">{dateLabel}</span>
-        </p>
-      )}
+      <p className="text-xs text-gray-400 dark:text-gray-500">
+        Showing performance for{" "}
+        <span className="font-semibold text-amber-600 dark:text-amber-400">{dateLabel ?? "All time"}</span>
+      </p>
       <div
         className={cn(
           "grid grid-cols-2 gap-4",
-          estimatedCommission !== undefined ? "lg:grid-cols-5" : "lg:grid-cols-4",
+          hasCommission ? "lg:grid-cols-5" : "lg:grid-cols-4",
         )}
       >
         <StatCard
           label="Total Orders"
           value={performance.totalOrders}
+          sub="Created by you"
           icon={ShoppingBag}
           tone="gold"
         />
@@ -81,7 +81,7 @@ export function MyPerformanceSection({
           value={`৳${performance.revenue.toLocaleString()}`}
           icon={TrendingUp}
           tone="emerald"
-          sub="Confirmed & completed"
+          sub="Delivered & partial"
         />
         <StatCard
           label="Completed"
@@ -95,13 +95,13 @@ export function MyPerformanceSection({
           icon={Clock}
           tone="sky"
         />
-        {estimatedCommission !== undefined && (
+        {hasCommission && (
           <StatCard
-            label="Est. Commission"
-            value={`৳${estimatedCommission.toLocaleString()}`}
+            label="Commission"
+            value={`৳${performance.totalCommission.toLocaleString()}`}
             icon={TrendingUp}
             tone="rose"
-            sub="Based on completed orders"
+            sub={`৳${performance.commissionPerOrder} per delivered or partial order`}
           />
         )}
       </div>

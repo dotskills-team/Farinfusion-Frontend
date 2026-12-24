@@ -10,7 +10,10 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { Users, TrendingUp, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TablePager } from "./TablePager";
 import type { IDashboardOverview } from "@/types/dashboard-overview";
+
+const ITEMS_PER_PAGE = 10;
 
 type StaffPerformanceItem = NonNullable<IDashboardOverview["staffPerformance"]>[number];
 
@@ -57,6 +60,7 @@ export function StaffPerformanceTable({
 }: StaffPerformanceTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>("revenue");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [page, setPage] = useState(1);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -64,6 +68,7 @@ export function StaffPerformanceTable({
       setSortKey(key);
       setSortDir("desc");
     }
+    setPage(1);
   };
 
   const sorted = useMemo(() => {
@@ -104,6 +109,11 @@ export function StaffPerformanceTable({
     );
   }
 
+  // A new date can leave fewer pages than the one being viewed.
+  const totalPages = Math.ceil(sorted.length / ITEMS_PER_PAGE);
+  const currentPage = Math.min(page, totalPages);
+  const start = (currentPage - 1) * ITEMS_PER_PAGE;
+
   const totalRevenue = staffPerformance.reduce((s, e) => s + (e.revenue ?? 0), 0);
   const totalCommission = staffPerformance.reduce(
     (s, e) => s + (e.totalCommission ?? 0),
@@ -118,12 +128,10 @@ export function StaffPerformanceTable({
             Staff Performance
           </p>
           <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-            Order breakdown &amp; revenue by staff member
-            {dateLabel && (
-              <span className="ml-1.5 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
-                {dateLabel}
-              </span>
-            )}
+            Total orders by the day created; the rest by the day each happened
+            <span className="ml-1.5 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
+              {dateLabel ?? "All time"}
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0 text-right">
@@ -165,8 +173,11 @@ export function StaffPerformanceTable({
                 className="text-[10px] font-bold uppercase tracking-widest text-amber-700/60 dark:text-amber-500/60 cursor-pointer select-none text-center"
                 onClick={() => handleSort("totalOrders")}
               >
-                Orders
+                Total Orders
                 <SortIcon active={sortKey === "totalOrders"} dir={sortDir} />
+                <span className="block text-[9px] font-medium normal-case tracking-normal text-gray-400">
+                  created
+                </span>
               </TableHead>
               <TableHead className="text-[10px] font-bold uppercase tracking-widest text-amber-700/60 dark:text-amber-500/60 text-center">
                 Status Breakdown
@@ -188,7 +199,7 @@ export function StaffPerformanceTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {sorted.map((staff, idx) => {
+            {sorted.slice(start, start + ITEMS_PER_PAGE).map((staff, idx) => {
               const revenueShare =
                 totalRevenue > 0 ? Math.round((staff.revenue / totalRevenue) * 100) : 0;
               const avatarHue =
@@ -196,7 +207,7 @@ export function StaffPerformanceTable({
 
               return (
                 <TableRow
-                  key={staff._id}
+                  key={staff._id ?? "unassigned"}
                   className={cn(
                     "border-b border-gray-100/80 dark:border-gray-800/60 transition-colors hover:bg-amber-50/30 dark:hover:bg-amber-900/5",
                     idx % 2 === 0
@@ -205,7 +216,7 @@ export function StaffPerformanceTable({
                   )}
                 >
                   <TableCell className="pl-5 text-xs font-bold text-gray-400">
-                    {idx + 1}
+                    {start + idx + 1}
                   </TableCell>
 
                   <TableCell>
@@ -233,7 +244,7 @@ export function StaffPerformanceTable({
                           {staff.sellerName}
                         </p>
                         <div className="mt-0.5 flex items-center gap-1.5">
-                          <Badge
+                          {staff.role && <Badge
                             variant="outline"
                             className={cn(
                               "rounded-full px-1.5 py-0 text-[9px] font-bold",
@@ -242,9 +253,9 @@ export function StaffPerformanceTable({
                             )}
                           >
                             {staff.role}
-                          </Badge>
+                          </Badge>}
                           <span className="text-[10px] text-gray-400 truncate max-w-24">
-                            {staff.email}
+                            {staff.email ?? "Orders without a seller"}
                           </span>
                         </div>
                       </div>
@@ -266,6 +277,11 @@ export function StaffPerformanceTable({
                         label="Pending"
                         value={staff.pendingOrders}
                         cls="text-amber-600 dark:text-amber-400"
+                      />
+                      <MiniStat
+                        label="Waiting"
+                        value={staff.waitingOrders}
+                        cls="text-orange-600 dark:text-orange-400"
                       />
                       <MiniStat
                         label="Confirmed"
@@ -317,6 +333,14 @@ export function StaffPerformanceTable({
         </Table>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
+
+      <TablePager
+        page={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        total={sorted.length}
+        noun="staff"
+        onChange={setPage}
+      />
     </div>
   );
 }

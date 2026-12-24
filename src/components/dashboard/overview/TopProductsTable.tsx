@@ -12,8 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { StockBadge } from "./StockBadge";
 import {
   Package,
   ImageIcon,
@@ -23,10 +22,9 @@ import {
   TrendingUp,
   ShoppingCart,
   Boxes,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TablePager } from "./TablePager";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -69,42 +67,13 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
   );
 }
 
-function StockBadge({ stock }: { stock: number }) {
-  if (stock === 0)
-    return (
-      <Badge
-        variant="outline"
-        className="rounded-full border-red-200 bg-red-50 text-red-600 text-[10px] font-bold dark:border-red-900/40 dark:bg-red-900/10 dark:text-red-400"
-      >
-        Out of stock
-      </Badge>
-    );
-  if (stock <= 5)
-    return (
-      <Badge
-        variant="outline"
-        className="rounded-full border-orange-200 bg-orange-50 text-orange-600 text-[10px] font-bold dark:border-orange-900/40 dark:bg-orange-900/10 dark:text-orange-400"
-      >
-        Low: {stock}
-      </Badge>
-    );
-  return (
-    <Badge
-      variant="outline"
-      className="rounded-full border-emerald-200 bg-emerald-50 text-emerald-700 text-[10px] font-bold dark:border-emerald-900/40 dark:bg-emerald-900/10 dark:text-emerald-400"
-    >
-      {stock}
-    </Badge>
-  );
-}
-
 export function TopProductsTable({
   topProducts,
   dateLabel,
 }: TopProductsTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>("totalSoldInPeriod");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -112,7 +81,7 @@ export function TopProductsTable({
       setSortKey(key);
       setSortDir("desc");
     }
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const sorted = useMemo(() => {
@@ -161,7 +130,9 @@ export function TopProductsTable({
     0,
   );
 
+  // A new date can leave fewer pages than the one being viewed.
   const totalPages = Math.ceil(sorted.length / ITEMS_PER_PAGE);
+  const currentPage = Math.min(page, totalPages);
   const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedData = sorted.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
@@ -254,7 +225,7 @@ export function TopProductsTable({
                 className="text-[10px] font-bold uppercase tracking-widest text-violet-700/60 dark:text-violet-500/60 cursor-pointer select-none text-center"
                 onClick={() => handleSort("totalSoldInPeriod")}
               >
-                Sold (All-time)
+                Sold
                 <SortIcon
                   active={sortKey === "totalSoldInPeriod"}
                   dir={sortDir}
@@ -307,7 +278,7 @@ export function TopProductsTable({
                 >
                   {/* Rank */}
                   <TableCell className="pl-5">
-                    {displayIdx < 3 ? (
+                    {displayIdx <= 3 ? (
                       <span
                         className={cn(
                           "inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-black text-white",
@@ -410,51 +381,13 @@ export function TopProductsTable({
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="border-t border-gray-100 px-5 py-4 dark:border-gray-800 flex items-center justify-between">
-          <div className="text-xs text-gray-500 dark:text-gray-400">
-            Showing {startIdx + 1} to{" "}
-            {Math.min(startIdx + ITEMS_PER_PAGE, sorted.length)} of{" "}
-            {sorted.length} products
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="h-8 w-8 p-0"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={currentPage === i + 1 ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setCurrentPage(i + 1)}
-                  className="h-8 min-w-8 text-xs"
-                >
-                  {i + 1}
-                </Button>
-              ))}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setCurrentPage(Math.min(totalPages, currentPage + 1))
-              }
-              disabled={currentPage === totalPages}
-              className="h-8 w-8 p-0"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <TablePager
+        page={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        total={sorted.length}
+        noun="products"
+        onChange={setPage}
+      />
     </div>
   );
 }

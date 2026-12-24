@@ -21,6 +21,8 @@ export interface MyOrdersResponse {
 }
 
 export interface MyOrdersQueryParams {
+  /** Which order date the range applies to; the order date if not given. */
+  dateType?: string;
   page?: number;
   limit?: number;
   search?: string;

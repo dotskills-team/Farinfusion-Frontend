@@ -61,6 +61,11 @@ import {
 import { useGetMeQuery } from "@/redux/features/user/user.api";
 import { useCreateCourierMutation, useDeleteOrderMutation } from "@/lib/hooks";
 import { AssignCourierModal } from "@/components/dashboard/orders/AssignCourierModal";
+import {
+  DateTypeSelect,
+  getDateType,
+  type DateType,
+} from "@/components/dashboard/orders/DateTypeSelect";
 import { MyOrdersTable, type UserRole } from "./MyOrdersTable";
 import { MyOrderDetailModal } from "./MyOrderDetailModal";
 import { MyOrderEditModal } from "./MyOrderEditModal";
@@ -280,6 +285,7 @@ export default function MyOrders() {
   const [localSearch, setLocalSearch] = useState("");
   const [search, setSearch] = useState("");
   const [orderStatus, setOrderStatus] = useState<OrderStatus | "">("");
+  const [dateType, setDateType] = useState<DateType>("created");
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [calRange, setCalRange] = useState<DateRange | undefined>(undefined);
@@ -314,6 +320,7 @@ export default function MyOrders() {
   } = useGetMyOrdersQuery({
     page,
     limit: LIMIT,
+    dateType,
     ...(search.trim() && { searchTerm: search.trim() }),
     ...(orderStatus && { orderStatus }),
     ...(deliveryStatus && { deliveryStatus }),
@@ -501,6 +508,7 @@ export default function MyOrders() {
     setSearch("");
     setOrderStatus("");
     setDeliveryStatus("");
+    setDateType("created");
     setCalRange(undefined);
     setDateFrom(undefined);
     setDateTo(undefined);
@@ -691,6 +699,20 @@ export default function MyOrders() {
             </Select>
           </div>
 
+          <div className="flex shrink-0 items-center">
+          {/* The other tabs filter by order date only. */}
+          {activeTab === "instant" && (
+            <div className="mr-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-50/60 dark:border-gray-700 dark:bg-gray-800/60">
+              <DateTypeSelect
+                value={dateType}
+                onChange={(type) => {
+                  setDateType(type);
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
+
           {/* ── Date picker ── */}
           <Popover open={calOpen} onOpenChange={setCalOpen}>
             <PopoverTrigger asChild>
@@ -807,6 +829,7 @@ export default function MyOrders() {
               </div>
             </PopoverContent>
           </Popover>
+          </div>
 
           {/* Reset */}
           {hasFilters && (
@@ -900,6 +923,7 @@ export default function MyOrders() {
                 className="flex items-center gap-1.5 rounded-full border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400"
               >
                 <CalendarDays className="h-3 w-3" />
+                {activeTab === "instant" && `${getDateType(dateType)?.label}: `}
                 {dateChipLabel}
                 <button
                   onClick={clearDate}

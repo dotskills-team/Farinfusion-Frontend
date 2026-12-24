@@ -10,6 +10,35 @@ export interface DashboardParams {
   orderStatus?: string;
 }
 
+export type ProductMetric =
+  | 'sent'
+  | 'sold'
+  | 'pending'
+  | 'confirmed'
+  | 'inTransit'
+  | 'completed'
+  | 'partial'
+  | 'cancelled'
+  | 'noResponse'
+  | 'waiting';
+
+interface ProductTotals {
+  orders: number;
+  units: number;
+  amount: number;
+}
+
+export interface ProductMovement {
+  summary: Record<ProductMetric, ProductTotals>;
+  products: {
+    productId: string;
+    title: string;
+    image?: string;
+    availableStock: number;
+    totals: Partial<Record<ProductMetric, ProductTotals>>;
+  }[];
+}
+
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     getDashboardOverview: builder.query<any, DashboardParams | void>({
@@ -27,7 +56,14 @@ export const dashboardApi = baseApi.injectEndpoints({
       },
       providesTags: ['DASHBOARD_OVERVIEW'],
     }),
+    getProductMovement: builder.query<
+      { data: ProductMovement },
+      { from?: string; to?: string }
+    >({
+      query: (params) => ({ url: '/dashboard/product-movement', params }),
+      providesTags: ['DASHBOARD_OVERVIEW'],
+    }),
   }),
 });
 
-export const { useGetDashboardOverviewQuery } = dashboardApi;
+export const { useGetDashboardOverviewQuery, useGetProductMovementQuery } = dashboardApi;

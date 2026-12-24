@@ -42,6 +42,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import type { OrderStatus } from "@/types/orders";
+import { DateTypeSelect, getDateType, type DateType } from "./DateTypeSelect";
 import { cn } from "@/lib/utils";
 import type { DateRange } from "react-day-picker";
 
@@ -50,17 +51,7 @@ export interface DateFilter {
   to: Date | undefined;
 }
 
-export type DateType =
-  | "created"
-  | "confirmed"
-  | "courierAssigned"
-  | "pickedUp"
-  | "waitingForStock"
-  | "delivered"
-  | "partial"
-  | "cancelled"
-  | "hold"
-  | "noResponse";
+export type { DateType };
 
 export interface OrderFiltersProps {
   statusFilter: OrderStatus | "";
@@ -186,19 +177,6 @@ const DELIVERY_STATUSES = [
   },
 ];
 
-const DATE_TYPES: { value: DateType; label: string; dot: string }[] = [
-  { value: "created", label: "Order", dot: "bg-slate-400" },
-  { value: "confirmed", label: "Confirmed At", dot: "bg-emerald-500" },
-  { value: "courierAssigned", label: "Courier Assigned", dot: "bg-sky-500" },
-  { value: "waitingForStock", label: "Waiting For Stock", dot: "bg-red-500" },
-  { value: "pickedUp", label: "Picked Up", dot: "bg-cyan-500" },
-  { value: "delivered", label: "Delivered At", dot: "bg-blue-500" },
-  { value: "partial", label: "Partial Delivered", dot: "bg-pink-500" },
-  { value: "cancelled", label: "Cancelled At", dot: "bg-red-500" },
-  { value: "hold", label: "On Hold At", dot: "bg-amber-500" },
-  { value: "noResponse", label: "No Response At", dot: "bg-rose-500" },
-];
-
 const PRESETS = [
   {
     label: "Today",
@@ -304,6 +282,7 @@ export function OrderFilters({
   searchFilter,
   dateFilter,
   dateType,
+  onDateTypeChange,
   onStatusChange,
   onSearchChange,
   deliveryStatusFilter,
@@ -413,7 +392,7 @@ export function OrderFilters({
   const activeDeliveryStatus = DELIVERY_STATUSES.find(
     (s) => s.value === deliveryStatusFilter,
   );
-  const activeDateType = DATE_TYPES.find((d) => d.value === dateType);
+  const activeDateType = getDateType(dateType);
   const activeDateLabel = getActivePresetLabel(dateFilter.from, dateFilter.to);
   const dateDisplayLabel = dateFilter.from
     ? formatDateRange(dateFilter.from, dateFilter.to)
@@ -512,32 +491,10 @@ export function OrderFilters({
 
         {/* ── Date type + Date-time picker (grouped pill) ── */}
         <div className="flex shrink-0 items-center gap-0 rounded-lg border border-gray-200 bg-gray-50/60 dark:border-gray-700 dark:bg-gray-800/60 overflow-hidden">
-          {/* Date type selector
+          {/* Which of the order dates the range applies to */}
           {onDateTypeChange && (
-            <>
-              <Select
-                value={dateType}
-                onValueChange={(v) => onDateTypeChange(v as DateType)}
-              >
-                <SelectTrigger className="h-10 gap-1.5 border-0 border-r border-gray-200 dark:border-gray-700 bg-transparent rounded-none w-40 text-xs font-semibold text-gray-600 dark:text-gray-400 focus:ring-0 shadow-none">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", activeDateType?.dot ?? "bg-slate-400")} />
-                    <span className="truncate">{activeDateType?.label ?? "Date type"}</span>
-                  </div>
-                </SelectTrigger>
-                <SelectContent className="rounded-xl">
-                  {DATE_TYPES.map((dt) => (
-                    <SelectItem key={dt.value} value={dt.value} className="cursor-pointer text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className={cn("h-2 w-2 rounded-full", dt.dot)} />
-                        {dt.label}
-                      </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </>
-          )} */}
+            <DateTypeSelect value={dateType} onChange={onDateTypeChange} />
+          )}
 
           {/* Date-time range trigger */}
           <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>

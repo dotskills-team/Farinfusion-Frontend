@@ -13,7 +13,6 @@ import {
 } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Package,
   ImageIcon,
@@ -23,11 +22,10 @@ import {
   TrendingUp,
   ShoppingCart,
   Boxes,
-  ChevronLeft,
-  ChevronRight,
   Clock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TablePager } from "./TablePager";
 
 const ITEMS_PER_PAGE = 10;
 
@@ -47,6 +45,7 @@ interface IConfirmedProduct {
 
 interface ConfirmedProductsTableProps {
   confirmedProducts: IConfirmedProduct[];
+  orderCount: number;
   dateLabel?: string | null;
 }
 
@@ -69,12 +68,12 @@ function SortIcon({ active, dir }: { active: boolean; dir: SortDir }) {
 
 export function ConfirmedProductsTable({
   confirmedProducts,
+  orderCount,
   dateLabel,
 }: ConfirmedProductsTableProps) {
-  console.log(confirmedProducts);
   const [sortKey, setSortKey] = useState<SortKey>("totalSoldInPeriod");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -82,7 +81,7 @@ export function ConfirmedProductsTable({
       setSortKey(key);
       setSortDir("desc");
     }
-    setCurrentPage(1);
+    setPage(1);
   };
 
   const sorted = useMemo(() => {
@@ -105,7 +104,7 @@ export function ConfirmedProductsTable({
               Confirmed Products
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-              Products from confirmed orders awaiting fulfillment
+              Products in confirmed orders not delivered yet
             </p>
           </div>
           <Clock className="h-4 w-4 text-amber-500" />
@@ -134,22 +133,30 @@ export function ConfirmedProductsTable({
     0,
   );
 
+  // A new date can leave fewer pages than the one being viewed.
   const totalPages = Math.ceil(sorted.length / ITEMS_PER_PAGE);
+  const currentPage = Math.min(page, totalPages);
   const startIdx = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedData = sorted.slice(startIdx, startIdx + ITEMS_PER_PAGE);
 
   const summaryItems = [
     {
       icon: ShoppingCart,
-      label: "Total Sold",
+      label: "Units",
       value: totalPeriodSold.toString(),
       accent: "text-amber-600 dark:text-amber-400",
     },
     {
       icon: Boxes,
       label: "Orders",
-      value: confirmedProducts.length.toString(),
+      value: orderCount.toLocaleString(),
       accent: "text-blue-600 dark:text-blue-400",
+    },
+    {
+      icon: Package,
+      label: "Products",
+      value: confirmedProducts.length.toLocaleString(),
+      accent: "text-gray-600 dark:text-gray-300",
     },
     {
       icon: TrendingUp,
@@ -169,7 +176,7 @@ export function ConfirmedProductsTable({
               Confirmed Products
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
-              Products in orders awaiting fulfillment
+              Products in confirmed orders not delivered yet
               {dateLabel && (
                 <span className="ml-1.5 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-400">
                   {dateLabel}
@@ -225,7 +232,7 @@ export function ConfirmedProductsTable({
                 className="text-[10px] font-bold uppercase tracking-widest text-amber-700/60 dark:text-amber-500/60 cursor-pointer select-none text-center min-w-28"
                 onClick={() => handleSort("totalSoldInPeriod")}
               >
-                Sold
+                Units
                 <SortIcon
                   active={sortKey === "totalSoldInPeriod"}
                   dir={sortDir}
@@ -377,51 +384,13 @@ export function ConfirmedProductsTable({
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="border-t border-gray-100 px-5 py-4 dark:border-gray-800 flex items-center justify-between">
-          <div className="text-xs text-gray-500 dark:text-gray-400">
-            Showing {startIdx + 1} to{" "}
-            {Math.min(startIdx + ITEMS_PER_PAGE, sorted.length)} of{" "}
-            {sorted.length} products
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="h-8 w-8 p-0"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <Button
-                  key={i + 1}
-                  variant={currentPage === i + 1 ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setCurrentPage(i + 1)}
-                  className="h-8 min-w-8 text-xs"
-                >
-                  {i + 1}
-                </Button>
-              ))}
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() =>
-                setCurrentPage(Math.min(totalPages, currentPage + 1))
-              }
-              disabled={currentPage === totalPages}
-              className="h-8 w-8 p-0"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+      <TablePager
+        page={currentPage}
+        pageSize={ITEMS_PER_PAGE}
+        total={sorted.length}
+        noun="products"
+        onChange={setPage}
+      />
     </div>
   );
 }
