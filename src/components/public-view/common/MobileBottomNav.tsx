@@ -42,7 +42,7 @@ function NavItem({
       <span className="relative">
         <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.4 : 1.8} />
         {count > 0 && (
-          <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e1c55c] px-1 text-[10px] font-bold leading-none text-[#1e2a38] ring-2 ring-[#1e2a38]">
+          <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#e1c55c] px-1 text-[10px] font-bold leading-none text-[#1e2a38] ring-2 ring-[#2D3436]">
             {count}
           </span>
         )}
@@ -66,12 +66,12 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Main menu"
-      className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-nav)] rounded-t-3xl border-t border-[#e1c55c]/60 bg-[#1e2a38] shadow-[0_-8px_24px_rgba(30,42,56,0.25)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 h-[var(--bottom-nav)] rounded-t-3xl border-t border-[#e1c55c]/60 bg-[#2D3436] shadow-[0_-8px_24px_rgba(30,42,56,0.25)] lg:hidden"
     >
       {/* Raised seat behind the AI button */}
       <span
         aria-hidden="true"
-        className="absolute -top-6 left-1/2 h-[72px] w-[72px] -translate-x-1/2 rounded-full border-t border-[#e1c55c]/60 bg-[#1e2a38] [body[data-action-bar]_&]:hidden"
+        className="absolute -top-6 left-1/2 h-[72px] w-[72px] -translate-x-1/2 rounded-full border-t border-[#e1c55c]/60 bg-[#2D3436] [body[data-action-bar]_&]:hidden"
       />
       <div className="relative grid grid-cols-5">
         <NavItem href="/" label="Home" icon={House} active={pathname === "/"} />

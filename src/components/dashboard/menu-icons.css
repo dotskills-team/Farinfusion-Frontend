@@ -1,0 +1,173 @@
+/*
+ * Icon animations of the dashboard sidebar and profile menu, one per item
+ * (data-nav). useMenuHover sets data-animate for ICON_ANIMATION_MS on hover,
+ * so each one plays once and to the end; delay + duration must fit in that time.
+ * :nth-child numbers follow the shape order inside the lucide icons.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-nav][data-animate] svg,
+  [data-nav][data-animate] svg > * {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+  }
+
+  [data-nav] svg > * {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* Dashboard: the four tiles slide in from their own sides */
+  [data-nav="dashboard"][data-animate] svg > :nth-child(1) { animation-name: nav-from-left; }
+  [data-nav="dashboard"][data-animate] svg > :nth-child(2) { animation-name: nav-from-top; animation-delay: 0.08s; }
+  [data-nav="dashboard"][data-animate] svg > :nth-child(3) { animation-name: nav-from-right; animation-delay: 0.16s; }
+  [data-nav="dashboard"][data-animate] svg > :nth-child(4) { animation-name: nav-from-bottom; animation-delay: 0.24s; }
+
+  /* Products: the cart drives off and comes back in */
+  [data-nav="product-management"][data-animate] svg { animation-name: nav-drive; animation-duration: 0.8s; animation-timing-function: ease-in-out; }
+
+  /* Purchase Products: a new box drops in and bounces */
+  [data-nav="purchase-products"][data-animate] svg { animation-name: nav-drop; animation-duration: 0.8s; animation-timing-function: ease-in; transform-origin: bottom; }
+
+  /* Returns: the arrow leaves on the left and re-enters from the right */
+  [data-nav="returns"][data-animate] svg > * { animation-name: nav-loop-left; animation-timing-function: ease-in-out; }
+
+  /* Categories: the folder tips open */
+  [data-nav="category-management"][data-animate] svg { animation-name: nav-folder; animation-duration: 0.7s; transform-origin: bottom; }
+
+  /* Product Verifications: the box turns around to be inspected */
+  [data-nav="product-verifications"][data-animate] svg { animation-name: nav-turn; animation-duration: 0.8s; animation-timing-function: ease-in-out; }
+
+  /* Reviews: the star spins and shines */
+  [data-nav="reviews-management"][data-animate] svg { animation-name: nav-star; animation-duration: 0.8s; }
+  [data-nav="reviews-management"][data-animate] svg > * { animation-name: nav-shine; animation-duration: 0.8s; }
+
+  /* Brands: the tag swings from its hole */
+  [data-nav="brand-management"][data-animate] svg { animation-name: nav-swing; animation-duration: 0.9s; animation-timing-function: ease-in-out; transform-origin: 31% 31%; }
+
+  /* Coupons: the ticket tilts while the perforation is punched */
+  [data-nav="coupons"][data-animate] svg { animation-name: nav-tilt; animation-duration: 0.7s; animation-timing-function: ease-in-out; }
+  [data-nav="coupons"][data-animate] svg > :nth-child(n + 2) { animation-name: nav-pop; animation-duration: 0.35s; }
+  [data-nav="coupons"][data-animate] svg > :nth-child(2) { animation-delay: 0.1s; }
+  [data-nav="coupons"][data-animate] svg > :nth-child(4) { animation-delay: 0.25s; }
+  [data-nav="coupons"][data-animate] svg > :nth-child(3) { animation-delay: 0.4s; }
+
+  /* Blogs: the lines are written one after another */
+  [data-nav="blogs"][data-animate] svg > :nth-child(-n + 3) { stroke-dasharray: 11; animation-name: nav-write; animation-duration: 0.3s; animation-timing-function: linear; }
+  [data-nav="blogs"][data-animate] svg > :nth-child(2) { animation-delay: 0.3s; }
+  [data-nav="blogs"][data-animate] svg > :nth-child(3) { animation-delay: 0.6s; }
+
+  /* Staffs: the second person steps in beside the first */
+  [data-nav="staff-management"][data-animate] svg > :nth-child(2),
+  [data-nav="staff-management"][data-animate] svg > :nth-child(3) { animation-name: nav-step-in; animation-duration: 0.7s; }
+
+  /* Customers: the person nods */
+  [data-nav="customer-management"][data-animate] svg > :nth-child(2) { animation-name: nav-nod; animation-duration: 0.7s; animation-timing-function: ease-in-out; }
+
+  /* My Customers: the person pops up from below */
+  [data-nav="my-customers"][data-animate] svg > :nth-child(1) { animation-name: nav-from-bottom; }
+  [data-nav="my-customers"][data-animate] svg > :nth-child(2) { animation-name: nav-from-bottom; animation-delay: 0.15s; }
+
+  /* Low Stock Products: the box shakes as a warning */
+  [data-nav="low-stock-products"][data-animate] svg { animation-name: nav-shake; animation-timing-function: linear; }
+
+  /* Orders: the numbered rows arrive one by one */
+  [data-nav="orders-management"][data-animate] svg > * { animation-name: nav-from-right; animation-duration: 0.45s; }
+  [data-nav="orders-management"][data-animate] svg > :nth-child(4),
+  [data-nav="orders-management"][data-animate] svg > :nth-child(5),
+  [data-nav="orders-management"][data-animate] svg > :nth-child(6) { animation-name: nav-from-left; }
+  [data-nav="orders-management"][data-animate] svg > :nth-child(2) { animation-delay: 0.15s; }
+  [data-nav="orders-management"][data-animate] svg > :nth-child(3),
+  [data-nav="orders-management"][data-animate] svg > :nth-child(6) { animation-delay: 0.3s; }
+
+  /* Leads: the rings close in on the bullseye */
+  [data-nav="leads"][data-animate] svg > * { animation-name: nav-pop; animation-duration: 0.5s; }
+  [data-nav="leads"][data-animate] svg > :nth-child(2) { animation-delay: 0.15s; }
+  [data-nav="leads"][data-animate] svg > :nth-child(3) { animation-delay: 0.3s; }
+
+  /* My Orders: the parcel hops */
+  [data-nav="my-orders"][data-animate] svg { animation-name: nav-hop; animation-duration: 0.7s; animation-timing-function: ease-in-out; transform-origin: bottom; }
+
+  /* POS: the awning rolls down, then the door opens */
+  [data-nav="pos"][data-animate] svg > :nth-child(2) { animation-name: nav-unroll; transform-origin: top; }
+  [data-nav="pos"][data-animate] svg > :nth-child(1) { animation-name: nav-unroll; animation-delay: 0.3s; transform-origin: bottom; }
+
+  /* Wrong Assigned Products: the cart rocks from wheel to wheel */
+  [data-nav="wrong-assigned-products"][data-animate] svg { animation-name: nav-rock; animation-duration: 0.8s; animation-timing-function: ease-in-out; transform-origin: 55% 90%; }
+
+  /* Courier Settings: the gear makes one turn */
+  [data-nav="courier-settings"][data-animate] svg { animation-name: nav-spin; animation-duration: 0.9s; animation-timing-function: ease-in-out; }
+
+  /* Profile: the shoulders rise, then the head pops up */
+  [data-nav="profile"][data-animate] svg > :nth-child(1) { animation-name: nav-pop; animation-delay: 0.2s; }
+  [data-nav="profile"][data-animate] svg > :nth-child(2) { animation-name: nav-from-bottom; animation-duration: 0.4s; }
+
+  /* Log out: the arrow walks out of the door twice */
+  [data-nav="logout"][data-animate] svg > :nth-child(-n + 2) { animation-name: nav-exit; animation-duration: 0.45s; animation-timing-function: ease-in; animation-iteration-count: 2; }
+}
+
+@keyframes nav-from-left { from { transform: translateX(-14px); opacity: 0; } }
+@keyframes nav-from-right { from { transform: translateX(14px); opacity: 0; } }
+@keyframes nav-from-top { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes nav-from-bottom { from { transform: translateY(14px); opacity: 0; } }
+@keyframes nav-pop { from { transform: scale(0); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } }
+@keyframes nav-unroll { from { transform: scaleY(0); } }
+@keyframes nav-write { from { stroke-dashoffset: 11; } to { stroke-dashoffset: 0; } }
+@keyframes nav-spin { to { transform: rotate(360deg); } }
+@keyframes nav-turn { from { transform: perspective(80px) rotateY(0); } to { transform: perspective(80px) rotateY(360deg); } }
+@keyframes nav-shine { 50% { fill: currentColor; } }
+@keyframes nav-star {
+  50% { transform: rotate(180deg) scale(1.25); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nav-drive {
+  40% { transform: translateX(14px); opacity: 0; }
+  41% { transform: translateX(-14px); opacity: 0; }
+}
+@keyframes nav-loop-left {
+  45% { transform: translateX(-20px); }
+  46% { transform: translateX(20px); }
+}
+@keyframes nav-drop {
+  from { transform: translateY(-18px); opacity: 0; }
+  40% { transform: scaleY(0.8); opacity: 1; animation-timing-function: ease-out; }
+  60% { transform: translateY(-5px); }
+  80% { transform: scaleY(0.92); }
+}
+@keyframes nav-hop {
+  20% { transform: scale(1.1, 0.8); }
+  50% { transform: translateY(-6px) scale(0.95, 1.08); }
+  80% { transform: scale(1.06, 0.88); }
+}
+@keyframes nav-folder {
+  40% { transform: perspective(60px) rotateX(-40deg) skewX(-10deg); }
+  70% { transform: perspective(60px) rotateX(10deg) skewX(3deg); }
+}
+@keyframes nav-swing {
+  20% { transform: rotate(22deg); }
+  45% { transform: rotate(-16deg); }
+  70% { transform: rotate(9deg); }
+  85% { transform: rotate(-4deg); }
+}
+@keyframes nav-tilt {
+  30% { transform: rotate(-14deg); }
+  65% { transform: rotate(8deg); }
+}
+@keyframes nav-rock {
+  20% { transform: rotate(-16deg); }
+  45% { transform: rotate(13deg); }
+  70% { transform: rotate(-7deg); }
+}
+@keyframes nav-shake {
+  15%, 45%, 75% { transform: translateX(-2.5px) rotate(-5deg); }
+  30%, 60%, 90% { transform: translateX(2.5px) rotate(5deg); }
+}
+@keyframes nav-step-in { from { transform: translateX(-8px); opacity: 0; } }
+@keyframes nav-exit {
+  60% { transform: translateX(8px); opacity: 0; }
+  61% { transform: translateX(-6px); opacity: 0; }
+}
+@keyframes nav-nod {
+  25%, 75% { transform: translateY(2.5px); }
+  50% { transform: translateY(-1px); }
+}

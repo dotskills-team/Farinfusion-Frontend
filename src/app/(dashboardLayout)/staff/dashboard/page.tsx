@@ -1,3 +1,4 @@
+import SnowFall from "@/components/home/SnowFall";
 import DashboardOverview from "@/components/dashboard/overview/DashboardOverview";
 import { Metadata } from "next";
 
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function DashboardOverviewPage() {
-  return <DashboardOverview />;
+  return (
+    <>
+      <SnowFall />
+      <DashboardOverview />
+    </>
+  );
 }

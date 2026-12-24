@@ -9,8 +9,8 @@ interface ViewState {
 
 const initialState: ViewState = {
     viewMode: (typeof window !== 'undefined'
-        ? (sessionStorage.getItem('viewMode') as ViewMode) || 'grid-3'
-        : 'grid-3'),
+        ? (sessionStorage.getItem('viewMode') as ViewMode) || 'grid-4'
+        : 'grid-4'),
 };
 
 const viewModeSlice = createSlice({

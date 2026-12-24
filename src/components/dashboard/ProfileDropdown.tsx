@@ -20,11 +20,13 @@ import React from "react";
 import { IUser } from "@/types";
 import UserDetailsModal from "@/components/dashboard/user/UserDetailsModal";
 import { useUser } from "@/context/UserContext"
+import { useMenuHover } from "./useMenuHover"
 
 export function ProfileDropdown() {
   const [selectedUser, setSelectedUser] = React.useState<IUser | null>(null);
   const [openViewModal, setOpenViewModal] = React.useState(false);
   const { logout } = useUser();
+  const { moveTo, hide, highlight } = useMenuHover();
 
   const { data } = useGetMeQuery(undefined)
 
@@ -40,7 +42,7 @@ export function ProfileDropdown() {
   // console.log("user data in dropdown ", data)
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={hide}>
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
@@ -50,7 +52,15 @@ export function ProfileDropdown() {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent className="w-60 rounded-xl p-1.5 shadow-xl" align="end">
+      <DropdownMenuContent
+        className="relative w-60 rounded-xl p-1.5 shadow-xl"
+        align="end"
+        onPointerLeave={hide}
+      >
+        <div
+          {...highlight}
+          className={`${highlight.className} inset-x-1.5 top-0 h-8 rounded-md bg-accent`}
+        />
         <DropdownMenuLabel className="mb-1 rounded-lg bg-linear-to-br from-gray-800 to-gray-900 px-3 py-2.5">
           <p className="truncate text-sm font-semibold text-white">
             {data?.data?.name ?? "My Account"}
@@ -69,6 +79,10 @@ export function ProfileDropdown() {
           {/*  </Link>*/}
           {/*</DropdownMenuItem>*/}
           <DropdownMenuItem
+            data-nav="profile"
+            className="h-8 focus:bg-transparent"
+            // Focus follows both the mouse and the arrow keys here.
+            onFocus={(event) => moveTo(event.currentTarget)}
             onClick={() => {
               const role = data?.data?.role;
 
@@ -89,12 +103,17 @@ export function ProfileDropdown() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem disabled>
+        <DropdownMenuItem disabled className="h-8">
           <User />
           {data?.data?.role}
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={handleLogout}>
+        <DropdownMenuItem
+          data-nav="logout"
+          className="h-8 focus:bg-transparent"
+          onFocus={(event) => moveTo(event.currentTarget)}
+          onClick={handleLogout}
+        >
           <LogOut />
           Log out
           <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>

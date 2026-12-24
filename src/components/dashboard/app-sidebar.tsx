@@ -22,12 +22,15 @@ import Image from "next/image";
 import type { UserRole } from "@/lib/permissions";
 import { buildSidebarItems } from "./user/buildSidebar";
 import { ScrollArea, ScrollBar } from "../ui/scroll-area";
+import { useMenuHover } from "./useMenuHover";
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname();
   const { data, isLoading, isError } = useUserInfoQuery(undefined);
 
   const { isMobile, setOpenMobile } = useSidebar();
+
+  const { moveTo, hide, highlight } = useMenuHover();
 
   const handleLinkClick = () => {
     if (isMobile) {
@@ -80,20 +83,32 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             </SidebarGroupLabel>
 
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu
+                className="relative"
+                onPointerLeave={hide}
+              >
+                <li
+                  {...highlight}
+                  className={`${highlight.className} inset-x-0 top-px h-9 rounded-lg bg-sidebar-accent`}
+                />
                 {sidebarItems.map((item, idx) => {
                   const isActive = pathname === item.href;
                   return (
                     <SidebarMenuItem
                       key={idx}
+                      data-nav={item.id}
                       className="py-px"
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse")
+                          moveTo(event.currentTarget);
+                      }}
                     >
                       <SidebarMenuButton
                         asChild
-                        className={`h-9 rounded-lg px-3 transition-all duration-200 [&>svg]:transition-transform hover:[&>svg]:scale-110 ${
+                        className={`h-9 rounded-lg px-3 transition-all duration-200 ${
                           isActive
                             ? "bg-linear-to-r from-amber-400 to-amber-500 font-semibold text-gray-800 shadow-md shadow-black/25 hover:text-gray-800 active:text-gray-800"
-                            : "text-sidebar-foreground hover:translate-x-0.5 [&>svg]:text-amber-400"
+                            : "text-sidebar-foreground hover:translate-x-0.5 hover:bg-transparent [&>svg]:text-amber-400"
                         }`}
                       >
                         {item.href === "#logout" ? (

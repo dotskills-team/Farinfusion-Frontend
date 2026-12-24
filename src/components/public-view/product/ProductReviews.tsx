@@ -53,9 +53,11 @@ const ProductReviews = ({ productId }: { productId: string }) => {
           </h2>
         </header>
 
-        <div className="grid items-start gap-5 lg:grid-cols-[18rem_1fr] lg:gap-8">
+        {/* One grid for the summary and the reviews, so the summary is as tall as
+            the review cards beside it. */}
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-[18rem_1fr_1fr]">
           {/* Rating summary */}
-          <div className="rounded-3xl bg-linear-to-br from-[#26364a] to-[#16202c] p-6 text-white shadow-xl shadow-slate-900/15 lg:sticky lg:top-28">
+          <div className="flex flex-col justify-center rounded-3xl bg-linear-to-br from-[#26364a] to-[#16202c] p-6 text-white shadow-xl shadow-slate-900/15 md:col-span-2 lg:col-span-1">
             <div className="flex flex-col items-center">
               <p className="font-serif text-6xl leading-none">{average.toFixed(1)}</p>
               <div className="mt-3">
@@ -86,73 +88,72 @@ const ProductReviews = ({ productId }: { productId: string }) => {
           </div>
 
           {/* Reviews */}
-          <div>
-            <div className="grid gap-4 md:grid-cols-2">
-              {reviews.slice(0, visible).map((review) => (
-                <article
-                  key={review._id}
-                  className="relative flex flex-col rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(30,42,56,0.35)] ring-1 ring-[#1e2a38]/5 transition-transform duration-300 hover:-translate-y-1 dark:bg-slate-900 dark:ring-white/10"
+          {reviews.slice(0, visible).map((review, index) => (
+            <article
+              key={review._id}
+              className={cn(
+                "relative flex flex-col rounded-3xl bg-white p-6 shadow-[0_20px_50px_-30px_rgba(30,42,56,0.35)] ring-1 ring-[#1e2a38]/5 transition-transform duration-300 hover:-translate-y-1 dark:bg-slate-900 dark:ring-white/10",
+                index % 2 === 0 ? "lg:col-start-2" : "lg:col-start-3",
+              )}
+            >
+              <Quote aria-hidden="true" className="absolute right-5 top-5 h-8 w-8 fill-[#e1c55c]/20 text-[#e1c55c]/30" />
+              <Stars rating={review.rating} />
+              <p className="mt-4 whitespace-pre-line wrap-break-word text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
+                {review.reviewText}
+              </p>
+
+              {review.reviewImage && (
+                <a
+                  href={review.reviewImage}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="relative mt-4 block h-44 overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-800"
                 >
-                  <Quote aria-hidden="true" className="absolute right-5 top-5 h-8 w-8 fill-[#e1c55c]/20 text-[#e1c55c]/30" />
-                  <Stars rating={review.rating} />
-                  <p className="mt-4 whitespace-pre-line wrap-break-word text-[15px] leading-relaxed text-slate-700 dark:text-slate-300">
-                    {review.reviewText}
+                  <Image
+                    src={review.reviewImage}
+                    alt={`Photo from ${review.customerName}`}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-contain"
+                  />
+                </a>
+              )}
+
+              <div className="mt-auto flex items-center gap-3 pt-5">
+                <span
+                  aria-hidden="true"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1e2a38] font-serif text-lg uppercase text-[#e1c55c]"
+                >
+                  {Array.from(review.customerName.trim())[0]}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-[#1e2a38] dark:text-white">
+                    {review.customerName}
                   </p>
-
-                  {review.reviewImage && (
-                    <a
-                      href={review.reviewImage}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="relative mt-4 block h-44 overflow-hidden rounded-2xl bg-slate-50 dark:bg-slate-800"
-                    >
-                      <Image
-                        src={review.reviewImage}
-                        alt={`Photo from ${review.customerName}`}
-                        fill
-                        sizes="(min-width: 768px) 33vw, 100vw"
-                        className="object-contain"
-                      />
-                    </a>
-                  )}
-
-                  <div className="mt-auto flex items-center gap-3 pt-5">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1e2a38] font-serif text-lg uppercase text-[#e1c55c]"
-                    >
-                      {Array.from(review.customerName.trim())[0]}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#1e2a38] dark:text-white">
-                        {review.customerName}
-                      </p>
-                      <p className="text-xs text-slate-400">
-                        {new Date(review.createdAt).toLocaleDateString("en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            {reviews.length > visible && (
-              <div className="mt-8 text-center">
-                <button
-                  type="button"
-                  onClick={() => setVisible((count) => count + PAGE_SIZE)}
-                  className="cursor-pointer rounded-full bg-[#1e2a38] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a8862a]"
-                >
-                  Show More Reviews
-                </button>
+                  <p className="text-xs text-slate-400">
+                    {new Date(review.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </p>
+                </div>
               </div>
-            )}
-          </div>
+            </article>
+          ))}
         </div>
+
+        {reviews.length > visible && (
+          <div className="mt-8 text-center lg:pl-[19.25rem]">
+            <button
+              type="button"
+              onClick={() => setVisible((count) => count + PAGE_SIZE)}
+              className="cursor-pointer rounded-full bg-[#1e2a38] px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#a8862a]"
+            >
+              Show More Reviews
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );
