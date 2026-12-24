@@ -9,6 +9,8 @@ export interface StatusBreakdownItem {
   label: string;
   icon: LucideIcon;
   count: number;
+  /** Replaces the share of total, for counts taken over other orders. */
+  note?: string;
 }
 
 interface StatusBreakdownGridProps {
@@ -19,7 +21,7 @@ interface StatusBreakdownGridProps {
 export function StatusBreakdownGrid({ items, total }: StatusBreakdownGridProps) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      {items.map(({ key, label, icon: Icon, count }) => {
+      {items.map(({ key, label, icon: Icon, count, note }) => {
         const tone = STATUS_TONE[key];
         const percent = total > 0 ? Math.round((count / total) * 100) : 0;
         return (
@@ -45,7 +47,7 @@ export function StatusBreakdownGrid({ items, total }: StatusBreakdownGridProps) 
               />
             </div>
             <p className="mt-1 text-[11px] text-gray-500 dark:text-gray-500">
-              {percent}% of total
+              {note ?? `${percent}% of total`}
             </p>
           </div>
         );

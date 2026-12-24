@@ -16,4 +16,6 @@ export interface Courier {
 export interface CreateCourierRequest {
   orderId: string;
   courierName: CourierProvider;
+  /** Admin says the previous parcel is already cancelled or deleted. */
+  confirmReplace?: boolean;
 }

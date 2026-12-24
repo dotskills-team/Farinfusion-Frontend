@@ -1030,6 +1030,7 @@ export default function OrdersManagement() {
   const [completeOrder, { isLoading: isCompleting, error: completeError }] =
     useCompleteOrderMutation();
   const [createCourier] = useCreateCourierMutation();
+  const [replaceWarning, setReplaceWarning] = useState<string | null>(null);
   const [deleteOrder] = useDeleteOrderMutation();
   const { data: damagedData, isLoading: damagedLoading } =
     useGetAllDamagedProductsQuery(undefined, {
@@ -1196,6 +1197,7 @@ export default function OrdersManagement() {
   };
 
   const handleOpenCourierModal = (order: Order) => {
+    setReplaceWarning(null);
     setSelectedOrder(order);
     setCourierModalOpen(true);
   };
@@ -1207,6 +1209,7 @@ export default function OrdersManagement() {
       const res = await createCourier({
         orderId: selectedOrder._id,
         courierName,
+        confirmReplace: !!replaceWarning,
       }).unwrap();
 
       if (res.success) {
@@ -1214,8 +1217,14 @@ export default function OrdersManagement() {
 
         setCourierModalOpen(false);
         setSelectedOrder(null);
+        setReplaceWarning(null);
       }
     } catch (err: any) {
+      // The courier could not confirm the old parcel is gone: ask the admin.
+      if (err?.status === 428) {
+        setReplaceWarning(err?.data?.message);
+        return;
+      }
       toast.error(
         err?.data?.message ||
         err?.error ||
@@ -1585,6 +1594,7 @@ export default function OrdersManagement() {
         open={courierModalOpen}
         onClose={() => setCourierModalOpen(false)}
         onSubmit={handleCourierSubmit}
+        replaceWarning={replaceWarning}
       />
 
       {/* Invoice Dialog */}

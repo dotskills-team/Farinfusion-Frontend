@@ -380,12 +380,14 @@ export default function DashboardOverview() {
         label: "Sent to Courier",
         icon: Send,
         count: data.totalSentToCourier ?? 0,
+        note: "by booking date",
       },
       {
         key: "COURIERASSIGNED",
         label: "Courier Assigned",
         icon: Truck,
         count: data.orderStats?.COURIER_ASSIGNED ?? 0,
+        note: "of sent to courier",
       },
       {
         key: "NO_RESPONSE",
@@ -404,6 +406,7 @@ export default function DashboardOverview() {
         label: "In Transit",
         icon: XCircle,
         count: data.orderStats?.IN_TRANSIT ?? 0,
+        note: "of sent to courier",
       },
     ];
   }, [data]);
@@ -733,7 +736,7 @@ export default function DashboardOverview() {
                     value={data.totalSentToCourier ?? 0}
                     icon={Send}
                     tone="navy"
-                    sub={dateChipLabel ?? "This month"}
+                    sub={dateChipLabel ?? "All time"}
                   />
                     <StatCard
                       label="Courier Assigned"

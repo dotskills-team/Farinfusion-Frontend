@@ -199,8 +199,10 @@ import { CourierProvider } from "@/types";
 interface AssignCourierModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (courierName: CourierProvider) => void;
+  onSubmit: (courierName: CourierProvider) => void | Promise<void>;
   loading?: boolean;
+  /** Shown when the old parcel could not be checked; submitting again confirms. */
+  replaceWarning?: string | null;
 }
 
 export function AssignCourierModal({
@@ -208,6 +210,7 @@ export function AssignCourierModal({
   onClose,
   onSubmit,
   loading,
+  replaceWarning,
 }: AssignCourierModalProps) {
   const [selected, setSelected] = useState<CourierProvider>("STEADFAST");
 
@@ -227,10 +230,15 @@ export function AssignCourierModal({
     setSubmitting(false);
   }, [open]);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (isBusy) return;
     setSubmitting(true);
-    onSubmit(selected as CourierProvider);
+    try {
+      await onSubmit(selected as CourierProvider);
+    } finally {
+      // The modal stays open when the server refuses, so allow another try.
+      setSubmitting(false);
+    }
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
@@ -344,6 +352,14 @@ export function AssignCourierModal({
 
         {/* Footer */}
         <div className="border-t border-gray-100 bg-gray-50/60 px-5 py-2 space-y-3">
+          {replaceWarning && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium leading-relaxed text-red-700"
+            >
+              {replaceWarning}
+            </p>
+          )}
           <Button
             onClick={handleSubmit}
             disabled={isBusy}
@@ -377,13 +393,15 @@ export function AssignCourierModal({
                 </svg>
                 Assigning courier…
               </span>
+            ) : replaceWarning ? (
+              "Old parcel is cancelled, assign again"
             ) : (
               "Confirm & Assign Courier"
             )}
           </Button>
 
           <p className="text-center text-[11px] text-gray-400">
-            You can reassign the courier before the order is picked up
+            To reassign, first cancel the old parcel in the courier panel
           </p>
         </div>
       </DialogContent>

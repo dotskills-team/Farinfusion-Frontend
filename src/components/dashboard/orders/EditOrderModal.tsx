@@ -372,6 +372,14 @@ export function EditOrderModal({
   const total = Math.max(0, subtotal);
   if (!order) return null;
 
+  // Edits here are not sent to the courier, so its COD would stay the old one.
+  const courierName = (order as any).courierName as string | undefined;
+  const hasActiveParcel =
+    !!courierName &&
+    !["NOT_SHIPPED", "DELIVERED", "PARTIAL", "CANCELLED"].includes(
+      String(order.deliveryStatus),
+    );
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-full sm:max-w-160 gap-0 p-0 overflow-hidden rounded-2xl border-gray-200/80 dark:border-gray-700/60">
@@ -400,6 +408,17 @@ export function EditOrderModal({
             </div>
           )}
         </div>
+
+        {hasActiveParcel && (
+          <p
+            role="alert"
+            className="border-b border-red-200 bg-red-50 px-6 py-2.5 text-xs font-medium text-red-700 dark:border-red-900/30 dark:bg-red-900/10 dark:text-red-400"
+          >
+            This order already has a {courierName} parcel. Changes here do not
+            reach the courier, so its COD stays the same. If the products or
+            price change, cancel the parcel in the courier panel and reassign.
+          </p>
+        )}
 
         {/* Body */}
         <div className="max-h-[65vh] overflow-y-auto px-6 py-5">

@@ -27,6 +27,7 @@ export const couriersApi = baseApi.injectEndpoints({
         data: {
           orderId: data.orderId,
           courierName: data.courierName,
+          ...(data.confirmReplace && { confirmReplace: true }),
         },
       }),
       invalidatesTags: ["COURIERS", "ORDERS"],

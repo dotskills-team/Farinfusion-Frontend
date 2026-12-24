@@ -419,7 +419,7 @@ export function OrderModeChangeModal({
                     {item?.product?.title}
                   </p>
                   <div className="flex items-center gap-5 text-gray-700">
-                    <p>Price : {item?.product?.price}</p>
+                    <p>Price : {item?.price ?? item?.product?.price}</p>
                     <p>
                       Qty<span className=""></span>: {item?.quantity}
                     </p>
